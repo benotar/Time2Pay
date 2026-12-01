@@ -18,7 +18,9 @@ public class CreateWorkDayValidator : AbstractValidator<CreateWorkDayModel>
             .MaximumLength(Constants.CommentMaxLength);
 
         RuleFor(model => model.DayType)
-            .IsInEnum();
+            .IsInEnum()
+            .NotEmpty()
+            .WithMessage("DayType is required");
 
         When(model => model.DayType == DayType.Work, () =>
             {

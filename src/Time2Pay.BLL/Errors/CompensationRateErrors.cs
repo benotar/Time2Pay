@@ -9,4 +9,9 @@ public static class CompensationRateErrors
     {
         return CommonErrors.NotFound(id, nameof(CompensationRate));
     }
+
+    public static Error Conflict()
+    {
+        return Error.Conflict($"{nameof(CompensationRate)}.Conflict", "There is already an active compensation rate or overlap");
+    }
 }

@@ -32,7 +32,7 @@ public sealed class EmploymentService : IEmploymentService
         var model = await _dbContext.Employments
             .AsNoTracking()
             .Where(emp => emp.UserId == userId && emp.Id == id)
-            .Select(EmploymentMapping.ProjectToModel())
+            .Select(EmploymentHelpers.ProjectToModel())
             .FirstOrDefaultAsync(cancellationToken);
 
         if (model is null)
@@ -51,7 +51,7 @@ public sealed class EmploymentService : IEmploymentService
             .Where(emp => emp.UserId == userId)
             .WhereAnyContains(query.Search, emp => emp.Name, emp => emp.Description)
             .OrderBy(emp => emp.CreatedAtUtc)
-            .Select(EmploymentMapping.ProjectToModel())
+            .Select(EmploymentHelpers.ProjectToModel())
             .CreatePaginationResultAsync(query.Page, query.PageSize, cancellationToken);
 
         return models;

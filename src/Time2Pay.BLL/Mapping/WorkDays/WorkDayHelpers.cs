@@ -5,9 +5,9 @@ using Time2Pay.DTO.WorkDays;
 
 namespace Time2Pay.BLL.Mapping.WorkDays;
 
-public static class WorkDayMapping
+public static class WorkDayHelpers
 {
-    private static readonly Expression<Func<WorkDay, WorkDayModel>> Projection = entity => new WorkDayModel
+    private static readonly Expression<Func<WorkDay, WorkDayModel>> Expression = entity => new WorkDayModel
     {
         Id = entity.Id,
         EmploymentId = entity.EmploymentId,
@@ -22,16 +22,16 @@ public static class WorkDayMapping
         LastModifiedAtUtc = entity.LastModifiedAtUtc
     };
 
-    private static readonly Func<WorkDay, WorkDayModel> CompiledProjection = Projection.Compile();
+    private static readonly Func<WorkDay, WorkDayModel> Func = Expression.Compile();
 
     public static Expression<Func<WorkDay, WorkDayModel>> ProjectToModel()
     {
-        return Projection;
+        return Expression;
     }
 
     public static WorkDayModel ToModel(this WorkDay entity)
     {
-        return CompiledProjection(entity);
+        return Func(entity);
     }
 
     public static WorkDay ToEntity(this CreateWorkDayModel model, string employmentId)

@@ -33,7 +33,6 @@ public class CompensationRateController : BaseController
         CancellationToken cancellationToken)
     {
         var result = await _rateService.GetAsync(UserId, employmentId, query, cancellationToken);
-
         return result.Match(models => Ok(models), ToProblem);
     }
 

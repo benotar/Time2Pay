@@ -1,4 +1,5 @@
 ﻿using Time2Pay.Shared.Enums;
+using Time2Pay.Shared.ValueObjects;
 
 namespace Time2Pay.DTO.CompensationRates;
 
@@ -7,6 +8,5 @@ public sealed record CreateCompensationRateModel
     public required RateType RateType { get; init; }
     public required decimal Amount { get; init; }
     public required Currency Currency { get; init; }
-    public required DateOnly ValidFromDate { get; init; }
-    public DateOnly? ValidToDate { get; init; }
+    public required DateRange Period { get; init; }
 }

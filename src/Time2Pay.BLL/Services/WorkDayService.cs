@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Time2Pay.BLL.Errors;
+using Time2Pay.BLL.Mapping.Employments;
 using Time2Pay.BLL.Mapping.WorkDays;
 using Time2Pay.BLL.Services.Interfaces;
 using Time2Pay.BLL.Utils;
@@ -26,10 +27,10 @@ public class WorkDayService : IWorkDayService
     {
         var model = await _dbContext.WorkDays
             .AsNoTracking()
-            .Where(day => day.Employment.UserId == userId)
-            .Where(day => day.EmploymentId == employmentId)
             .Where(day => day.Id == id)
-            .Select(WorkDayMapping.ProjectToModel())
+            .ByEmploymentId(employmentId)
+            .ByUserId(userId)
+            .Select(WorkDayHelpers.ProjectToModel())
             .FirstOrDefaultAsync(cancellationToken);
 
         if (model is null)
@@ -46,9 +47,10 @@ public class WorkDayService : IWorkDayService
     {
         var models = await _dbContext.WorkDays
             .AsNoTracking()
-            .Where(day => day.Employment.UserId == userId && day.Employment.Id == employmentId)
+            .ByEmploymentId(employmentId)
+            .ByUserId(userId)
             .OrderBy(day => day.CreatedAtUtc)
-            .Select(WorkDayMapping.ProjectToModel())
+            .Select(WorkDayHelpers.ProjectToModel())
             .CreatePaginationResultAsync(query.Page, query.PageSize, cancellationToken);
 
         return models;
@@ -66,11 +68,7 @@ public class WorkDayService : IWorkDayService
 
         var employment = await _dbContext.Employments
             .Where(emp => emp.Id == employmentId)
-            .Select(emp => new
-            {
-                EmployeeId = emp.UserId,
-                HasWorkDay = emp.WorkDays.Any(wd => wd.Date == model.Date)
-            })
+            .Select(EmploymentHelpers.ProjectToCheck(emp => emp.WorkDays.Any(wd => wd.Date == model.Date)))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (employment is null)
@@ -83,7 +81,7 @@ public class WorkDayService : IWorkDayService
             return Result.Failure<WorkDayModel>(EmploymentErrors.Forbidden(userId, employmentId));
         }
 
-        if (employment.HasWorkDay)
+        if (employment.Value)
         {
             return Result.Failure<WorkDayModel>(WorkDayErrors.Conflict(userId, employmentId, model.Date));
         }

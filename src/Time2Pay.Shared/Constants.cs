@@ -49,16 +49,21 @@ public static class Constants
     public const string WorkDayShiftTime = "(EXTRACT(EPOCH FROM (ended_at - started_at)) / 60)";
     public const string DurationMinutesComputedColumnSql = $"{WorkDayShiftTime}::int - break_minutes";
 
-    // Employments constraints
-    public const string EmploymentsEndDateAfterStartDateConstraintName = "ck_employments_end_date_after_start_date";
+    // Properties
+    public const string PropertyStart = "start_date";
+    public const string PropertyEnd = "end_date";
+
+    // Common
 
     // SQL CHECK allows true and NULL, but doesn't false.
     // If end_date is null the expression end_date >= start_date returns NULL, not false, and it will be passed to the table.
     // Explicit rule helps those who are unaware of such behavior.
-    public const string EmploymentsEndDateAfterStartDateConstraint = "end_date IS NULL OR end_date >= start_date";
+    public const string EndDateAfterStartDateConstraint = "end_date IS NULL OR end_date >= start_date";
 
+    // Employments
+    public const string EmploymentsEndDateAfterStartDateConstraintName = "ck_employments_end_date_after_start_date";
 
-    // WorkDays constraints
+    // WorkDays
     public const string WorkDaysDayTypeIsValidConstraintName = "ck_work_days_day_type_is_valid";
 
     public const string WorkDaysDayTypeIsValidConstraint =
@@ -82,7 +87,7 @@ public static class Constants
 
     public const string BtreeGist = "btree_gist";
 
-    // CompensationRates constraints
+    // CompensationRates
     public const string CompensationRatesRateTypeIsValidConstraintName = "ck_compensation_rates_rate_type_is_valid";
 
     public const string CompensationRatesRateTypeIsValidConstraint =
@@ -92,6 +97,8 @@ public static class Constants
 
     public const string CompensationRatesCurrencyIsValidConstraint =
         $"currency IN ('{nameof(Currency.Uah)}', '{nameof(Currency.Usd)}', '{nameof(Currency.Eur)}')";
+
+    public const string CompensationRatesEndDateAfterStartDateConstraintName = "ck_compensation_rates_end_date_after_start_date";
 
     #endregion
 }

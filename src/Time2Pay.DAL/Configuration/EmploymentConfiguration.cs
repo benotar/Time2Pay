@@ -9,20 +9,30 @@ public class EmploymentConfiguration : IEntityTypeConfiguration<Employment>
 {
     public void Configure(EntityTypeBuilder<Employment> builder)
     {
-        builder.HasKey(e => e.Id);
+        builder.HasKey(emp => emp.Id);
 
-        builder.Property(e => e.Id).HasMaxLength(Constants.IdMaxLength);
+        builder.Property(emp => emp.Id).HasMaxLength(Constants.IdMaxLength);
 
-        builder.Property(e => e.Name).HasMaxLength(Constants.NameMaxLength);
+        builder.Property(emp => emp.Name).HasMaxLength(Constants.NameMaxLength);
 
-        builder.Property(e => e.Description).HasMaxLength(Constants.DescriptionMaxLength);
+        builder.Property(emp => emp.Description).HasMaxLength(Constants.DescriptionMaxLength);
 
-        builder.HasQueryFilter(e => !e.IsDeleted);
+        builder.ComplexProperty(emp => emp.Period, propertyBuilder =>
+        {
+            propertyBuilder.Property(emp => emp.Start)
+                .HasColumnName(Constants.PropertyStart)
+                .IsRequired();
 
-        builder.HasIndex(e => e.IsDeleted)
+            propertyBuilder.Property(emp => emp.End)
+                .HasColumnName(Constants.PropertyEnd);
+        });
+
+        builder.HasQueryFilter(emp => !emp.IsDeleted);
+
+        builder.HasIndex(emp => emp.IsDeleted)
             .HasFilter("is_deleted = false");
 
         builder.ToTable(table => table.HasCheckConstraint(Constants.EmploymentsEndDateAfterStartDateConstraintName,
-            Constants.EmploymentsEndDateAfterStartDateConstraint));
+            Constants.EndDateAfterStartDateConstraint));
     }
 }

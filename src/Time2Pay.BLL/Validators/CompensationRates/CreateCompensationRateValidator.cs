@@ -12,16 +12,22 @@ public class CreateCompensationRateValidator : AbstractValidator<CreateCompensat
             .PrecisionScale(12, 2, true);
 
         RuleFor(model => model.RateType)
-            .IsInEnum();
+            .IsInEnum()
+            .NotEmpty()
+            .WithMessage("RateType is required");
 
         RuleFor(model => model.Currency)
-            .IsInEnum();
+            .IsInEnum()
+            .NotEmpty()
+            .WithMessage("Currency is required");
 
-        When(model => model.ValidToDate is not null, () =>
-        {
-            RuleFor(model => model.ValidFromDate)
-                .Must((model, validFrom) => validFrom <= model.ValidToDate)
-                .WithMessage("ValidFromDate must be greater than or equal to ValidToDate");
-        });
+        RuleFor(model => model.Period)
+            .NotEmpty();
+
+        RuleFor(model => model.Period.Start)
+            .NotEmpty();
+
+        RuleFor(model => model.Period.End)
+            .GreaterThanOrEqualTo(model => model.Period.Start);
     }
 }

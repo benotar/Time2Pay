@@ -1,9 +1,10 @@
-﻿namespace Time2Pay.DTO.Employments;
+﻿using Time2Pay.Shared.ValueObjects;
+
+namespace Time2Pay.DTO.Employments;
 
 public interface IEmploymentModel
 {
     string Name { get; }
     string? Description { get; }
-    DateOnly StartDate { get; }
-    DateOnly? EndDate { get; }
+    DateRange Period { get; }
 }

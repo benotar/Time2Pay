@@ -1,14 +1,14 @@
-﻿namespace Time2Pay.DTO.Employments;
+﻿using Time2Pay.Shared.ValueObjects;
 
-// TODO Do I need UserId here?
+namespace Time2Pay.DTO.Employments;
+
 public sealed record EmploymentModel : IEmploymentModel
 {
     public required string Id { get; init; }
     public required string UserId { get; init; }
     public required DateTimeOffset CreatedAtUtc { get; init; }
     public DateTimeOffset? LastModifiedAtUtc { get; init; }
+    public required DateRange Period { get; init; }
     public required string Name { get; init; }
     public string? Description { get; init; }
-    public required DateOnly StartDate { get; init; }
-    public DateOnly? EndDate { get; init; }
 }

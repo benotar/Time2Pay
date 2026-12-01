@@ -2,7 +2,7 @@
 
 namespace Time2Pay.DAL.Entities;
 
-public sealed class WorkDay : AuditEntity, IPrefix
+public sealed class WorkDay : AuditEntity, IEmploymentScoped, IPrefix
 {
     public string EmploymentId { get; set; }
     public DateOnly Date { get; set; }

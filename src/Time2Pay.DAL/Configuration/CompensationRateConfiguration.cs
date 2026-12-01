@@ -19,6 +19,16 @@ public class CompensationRateConfiguration : IEntityTypeConfiguration<Compensati
 
         builder.Property(rate => rate.Currency).HasConversion<string>();
 
+        builder.ComplexProperty(rate => rate.Period, propertyBuilder =>
+        {
+            propertyBuilder.Property(range => range.Start)
+                .HasColumnName(Constants.PropertyStart)
+                .IsRequired();
+
+            propertyBuilder.Property(range => range.End)
+                .HasColumnName(Constants.PropertyEnd);
+        });
+
         builder.HasQueryFilter(rate => !rate.Employment.IsDeleted);
 
         builder.ToTable(table =>
@@ -28,10 +38,13 @@ public class CompensationRateConfiguration : IEntityTypeConfiguration<Compensati
 
             table.HasCheckConstraint(Constants.CompensationRatesCurrencyIsValidConstraintName,
                 Constants.CompensationRatesCurrencyIsValidConstraint);
+
+            table.HasCheckConstraint(Constants.CompensationRatesEndDateAfterStartDateConstraintName,
+                Constants.EndDateAfterStartDateConstraint);
         });
 
         builder.HasOne<Employment>(rate => rate.Employment)
-            .WithMany()
+            .WithMany(emp => emp.CompensationRates)
             .HasForeignKey(rate => rate.EmploymentId)
             .OnDelete(DeleteBehavior.Restrict);
     }

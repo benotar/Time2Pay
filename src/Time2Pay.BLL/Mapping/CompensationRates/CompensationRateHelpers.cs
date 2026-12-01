@@ -5,9 +5,9 @@ using Time2Pay.DTO.CompensationRates;
 
 namespace Time2Pay.BLL.Mapping.CompensationRates;
 
-public static class CompensationRateMapping
+public static class CompensationRateHelpers
 {
-    private static readonly Expression<Func<CompensationRate, CompensationRateModel>> Projection = entity =>
+    private static readonly Expression<Func<CompensationRate, CompensationRateModel>> Expression = entity =>
         new CompensationRateModel
         {
             Id = entity.Id,
@@ -15,22 +15,21 @@ public static class CompensationRateMapping
             RateType = entity.RateType,
             Amount = entity.Amount,
             Currency = entity.Currency,
-            ValidFromDate = entity.ValidFromDate,
-            ValidToDate = entity.ValidToDate,
+            Period = entity.Period,
             CreatedAtUtc = entity.CreatedAtUtc,
             LastModifiedAtUtc = entity.LastModifiedAtUtc
         };
 
-    private static readonly Func<CompensationRate, CompensationRateModel> CompiledProjection = Projection.Compile();
+    private static readonly Func<CompensationRate, CompensationRateModel> Func = Expression.Compile();
 
     public static Expression<Func<CompensationRate, CompensationRateModel>> ProjectToModel()
     {
-        return Projection;
+        return Expression;
     }
 
     public static CompensationRateModel ToModel(this CompensationRate entity)
     {
-        return CompiledProjection(entity);
+        return Func(entity);
     }
 
     public static CompensationRate ToEntity(this CreateCompensationRateModel model, string employmentId)
@@ -42,8 +41,7 @@ public static class CompensationRateMapping
             RateType = model.RateType,
             Amount = model.Amount,
             Currency = model.Currency,
-            ValidFromDate = model.ValidFromDate,
-            ValidToDate = model.ValidToDate
+            Period = model.Period
         };
     }
 }

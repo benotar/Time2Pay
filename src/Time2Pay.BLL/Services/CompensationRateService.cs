@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Time2Pay.BLL.Errors;
 using Time2Pay.BLL.Mapping.CompensationRates;
+using Time2Pay.BLL.Mapping.Employments;
 using Time2Pay.BLL.Services.Interfaces;
 using Time2Pay.BLL.Utils;
 using Time2Pay.DAL;
@@ -26,10 +27,10 @@ public class CompensationRateService : ICompensationRateService
     {
         var model = await _dbContext.CompensationRates
             .AsNoTracking()
-            .Where(rate => rate.Employment.UserId == userId)
-            .Where(rate => rate.EmploymentId == employmentId)
             .Where(rate => rate.Id == id)
-            .Select(CompensationRateMapping.ProjectToModel())
+            .ByEmploymentId(employmentId)
+            .ByUserId(userId)
+            .Select(CompensationRateHelpers.ProjectToModel())
             .FirstOrDefaultAsync(cancellationToken);
 
         if (model is null)
@@ -45,9 +46,10 @@ public class CompensationRateService : ICompensationRateService
     {
         var models = await _dbContext.CompensationRates
             .AsNoTracking()
-            .Where(rate => rate.Employment.UserId == userId && rate.EmploymentId == employmentId)
+            .ByEmploymentId(employmentId)
+            .ByUserId(userId)
             .OrderBy(rate => rate.CreatedAtUtc)
-            .Select(CompensationRateMapping.ProjectToModel())
+            .Select(CompensationRateHelpers.ProjectToModel())
             .CreatePaginationResultAsync(query.Page, query.PageSize, cancellationToken);
 
         return models;
@@ -63,20 +65,28 @@ public class CompensationRateService : ICompensationRateService
             return Result.Failure<CompensationRateModel>(ValidationViolation.FromResult(validationResult));
         }
 
-        var employment = await _dbContext.Employments
-            .FirstOrDefaultAsync(emp => emp.Id == employmentId, cancellationToken);
+        var newEnd = model.Period.End ?? DateOnly.MaxValue;
 
-        if (employment is null)
+        var employmentCheck = await _dbContext.Employments
+            .Where(emp => emp.Id == employmentId)
+            .Select(EmploymentHelpers.ProjectToCheck(emp => emp.CompensationRates.Any(rate =>
+                rate.Period.Start <= newEnd && model.Period.Start <= (rate.Period.End ?? DateOnly.MaxValue))))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (employmentCheck is null)
         {
             return Result.Failure<CompensationRateModel>(EmploymentErrors.NotFound(employmentId));
         }
 
-        if (employment.UserId != userId)
+        if (employmentCheck.EmployeeId != userId)
         {
             return Result.Failure<CompensationRateModel>(EmploymentErrors.Forbidden(userId, employmentId));
         }
 
-        // TODO Add rates overlap check
+        if (employmentCheck.Value)
+        {
+            return Result.Failure<CompensationRateModel>(CompensationRateErrors.Conflict());
+        }
 
         var entity = model.ToEntity(employmentId);
 
