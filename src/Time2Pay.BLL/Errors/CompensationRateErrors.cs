@@ -1,0 +1,17 @@
+﻿using Time2Pay.BLL.Utils;
+using Time2Pay.DAL.Entities;
+
+namespace Time2Pay.BLL.Errors;
+
+public static class CompensationRateErrors
+{
+    public static Error NotFound(string id)
+    {
+        return CommonErrors.NotFound(id, nameof(CompensationRate));
+    }
+
+    public static Error Conflict()
+    {
+        return Error.Conflict($"{nameof(CompensationRate)}.Conflict", "There is already an active compensation rate or overlap");
+    }
+}

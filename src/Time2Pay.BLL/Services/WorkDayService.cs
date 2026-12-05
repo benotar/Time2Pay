@@ -1,11 +1,13 @@
 ﻿using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Time2Pay.BLL.Errors;
+using Time2Pay.BLL.Mapping.Employments;
 using Time2Pay.BLL.Mapping.WorkDays;
 using Time2Pay.BLL.Services.Interfaces;
 using Time2Pay.BLL.Utils;
 using Time2Pay.DAL;
-using Time2Pay.DTO.WorkDay;
+using Time2Pay.DTO.Common;
+using Time2Pay.DTO.WorkDays;
 
 namespace Time2Pay.BLL.Services;
 
@@ -20,13 +22,15 @@ public class WorkDayService : IWorkDayService
         _createValidator = createValidator;
     }
 
-    // TODO Add user validation. Return data only by current user
-    public async Task<Result<WorkDayModel>> GetWorkDayAsync(string id, CancellationToken cancellationToken)
+    public async Task<Result<WorkDayModel>> GetByIdAsync(string userId, string employmentId, string id,
+        CancellationToken cancellationToken)
     {
         var model = await _dbContext.WorkDays
             .AsNoTracking()
-            .Where(wd => wd.Id == id)
-            .Select(WorkDayMapping.ProjectToModel())
+            .Where(day => day.Id == id)
+            .ByEmploymentId(employmentId)
+            .ByUserId(userId)
+            .Select(WorkDayHelpers.ProjectToModel())
             .FirstOrDefaultAsync(cancellationToken);
 
         if (model is null)
@@ -37,8 +41,23 @@ public class WorkDayService : IWorkDayService
         return model;
     }
 
-    // TODO Make it idempotent for the user. One user can have only one workday for the respective employment
-    public async Task<Result<WorkDayModel>> CreateAsync(CreateWorkDayModel model, CancellationToken cancellationToken)
+    public async Task<Result<PaginationResult<WorkDayModel>>> GetAsync(string userId, string employmentId,
+        CommonQueryParameters query,
+        CancellationToken cancellationToken)
+    {
+        var models = await _dbContext.WorkDays
+            .AsNoTracking()
+            .ByEmploymentId(employmentId)
+            .ByUserId(userId)
+            .OrderBy(day => day.CreatedAtUtc)
+            .Select(WorkDayHelpers.ProjectToModel())
+            .CreatePaginationResultAsync(query.Page, query.PageSize, cancellationToken);
+
+        return models;
+    }
+
+    public async Task<Result<WorkDayModel>> CreateAsync(string userId, string employmentId, CreateWorkDayModel model,
+        CancellationToken cancellationToken)
     {
         var validationResult = await _createValidator.ValidateAsync(model, cancellationToken);
 
@@ -47,14 +66,27 @@ public class WorkDayService : IWorkDayService
             return Result.Failure<WorkDayModel>(ValidationViolation.FromResult(validationResult));
         }
 
-        var isEmploymentExists = await _dbContext.Employments.AnyAsync(emp => model.EmploymentId == emp.Id, cancellationToken);
+        var employment = await _dbContext.Employments
+            .Where(emp => emp.Id == employmentId)
+            .Select(EmploymentHelpers.ProjectToCheck(emp => emp.WorkDays.Any(wd => wd.Date == model.Date)))
+            .FirstOrDefaultAsync(cancellationToken);
 
-        if (!isEmploymentExists)
+        if (employment is null)
         {
-            return Result.Failure<WorkDayModel>(EmploymentErrors.NotFound(model.EmploymentId));
+            return Result.Failure<WorkDayModel>(EmploymentErrors.NotFound(employmentId));
         }
 
-        var entity = model.ToEntity();
+        if (employment.EmployeeId != userId)
+        {
+            return Result.Failure<WorkDayModel>(EmploymentErrors.Forbidden(userId, employmentId));
+        }
+
+        if (employment.Value)
+        {
+            return Result.Failure<WorkDayModel>(WorkDayErrors.Conflict(userId, employmentId, model.Date));
+        }
+
+        var entity = model.ToEntity(employmentId);
 
         _dbContext.WorkDays.Add(entity);
 

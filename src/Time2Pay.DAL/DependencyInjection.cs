@@ -10,6 +10,7 @@ using Time2Pay.DAL.Providers;
 using Time2Pay.DAL.Providers.Interfaces;
 using Time2Pay.DAL.Utils;
 using Time2Pay.Shared;
+using Time2Pay.Shared.ValueObjects;
 
 namespace Time2Pay.DAL;
 
@@ -17,8 +18,12 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddDatabase(bool isDevelopment)
+        public IServiceCollection AddDall(bool isDevelopment)
         {
+            services.AddSingleton<IDateTimeOffsetProvider, DateTimeOffsetProvider>();
+
+            services.AddScoped<ISaveChangesInterceptor, UpdateAuditEntityInterceptor>();
+
             services.AddDbContext<Time2PayDbContext>((sp, options) =>
             {
                 var configuration = sp.GetRequiredService<IConfiguration>();
@@ -38,7 +43,7 @@ public static class DependencyInjection
 
                 dbContextOptionsBuilder.EnableSensitiveDataLogging();
 
-                const string employmentName = "BenotaarInc";
+                const string employmentName = "Test employment";
 
                 options.UseSeeding((dbContext, _) =>
                     {
@@ -73,13 +78,14 @@ public static class DependencyInjection
 
                 return;
 
+                // Add UserId manually when the data is seeded
                 static Employment CreateEmployment() => new Employment
                 {
                     Id = IdGenerator.PrefixId<Employment>(),
+                    UserId = string.Empty,
                     Name = employmentName,
                     Description = "Test Employment for seeding",
-                    StartDate = new DateOnly(2026, 10, 4),
-                    EndDate = null,
+                    Period = new DateRange(new DateOnly(2026, 10, 4), null),
                     CreatedAtUtc = DateTimeOffset.UtcNow,
                     LastModifiedAtUtc = null
                 };
@@ -95,15 +101,6 @@ public static class DependencyInjection
                         : Task.FromResult(employments.FirstOrDefault(namePredicate));
                 }
             });
-
-            return services;
-        }
-
-        public IServiceCollection AddDallServices()
-        {
-            services.AddSingleton<IDateTimeOffsetProvider, DateTimeOffsetProvider>();
-
-            services.AddScoped<ISaveChangesInterceptor, UpdateAuditEntityInterceptor>();
 
             return services;
         }

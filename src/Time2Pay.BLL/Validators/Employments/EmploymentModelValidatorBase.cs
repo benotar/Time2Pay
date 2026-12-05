@@ -1,5 +1,4 @@
 ﻿using FluentValidation;
-using Time2Pay.DAL;
 using Time2Pay.DTO.Employments;
 using Time2Pay.Shared;
 
@@ -18,10 +17,13 @@ public abstract class EmploymentModelValidatorBase<TModel> : AbstractValidator<T
         RuleFor(model => model.Description)
             .MaximumLength(Constants.DescriptionMaxLength);
 
-        RuleFor(dto => dto.StartDate)
+        RuleFor(model => model.Period)
             .NotEmpty();
 
-        RuleFor(dto => dto.EndDate)
-            .GreaterThanOrEqualTo(dto => dto.StartDate);
+        RuleFor(model => model.Period.Start)
+            .NotEmpty();
+
+        RuleFor(model => model.Period.End)
+            .GreaterThanOrEqualTo(model => model.Period.Start);
     }
 }
