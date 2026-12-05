@@ -69,9 +69,18 @@ public static class DependencyInjection
     private static IServiceCollection AddKeycloakAuthentication(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<KeycloakOptions>()
-            .Bind(configuration.GetSection(KeycloakOptions.SectionName));
+            .Bind(configuration.GetSection(KeycloakOptions.SectionName))
+            .ValidateDataAnnotations()
+            .Validate(options => Uri.TryCreate(options.MetadataAddress, UriKind.Absolute, out _),
+                $"{KeycloakOptions.SectionName}:{nameof(KeycloakOptions.MetadataAddress)} is not a valid URL")
+            .ValidateOnStart();
 
         var keycloakOptions = configuration.GetSection(KeycloakOptions.SectionName).Get<KeycloakOptions>()!;
+
+        if (keycloakOptions is null)
+        {
+            throw new InvalidOperationException($"Configuration section '{KeycloakOptions.SectionName}' is missing");
+        }
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>

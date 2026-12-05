@@ -15,45 +15,42 @@ builder.AddApi();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+app.MapOpenApi("/openapi/v1.json");
+
+app.MapScalarApiReference("/docs", options =>
 {
-    app.MapOpenApi("/openapi/v1.json");
+    options
+        .WithTitle("Time2Pay API")
 
-    app.MapScalarApiReference("/docs", options =>
+        // Appearance
+        .WithTheme(ScalarTheme.DeepSpace)
+        .ForceDarkMode()
+        .HideDarkModeToggle()
+
+        // Sidebar
+        .ExpandAllTags()
+        .SortTagsAlphabetically()
+        .SortOperationsByMethod()
+
+        // Operations & schemas
+        .ShowOperationId()
+        .PreserveSchemaPropertyOrder()
+
+        // Code samples
+        .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
+
+    // Authentication
+    var keycloakClientId = builder.Configuration["Keycloak:ClientId"]!;
+
+    options.AddAuthorizationCodeFlow(nameof(SecuritySchemeType.OAuth2), flow =>
     {
-        options
-            .WithTitle("Time2Pay API")
-
-            // Appearance
-            .WithTheme(ScalarTheme.DeepSpace)
-            .ForceDarkMode()
-            .HideDarkModeToggle()
-
-            // Sidebar
-            .ExpandAllTags()
-            .SortTagsAlphabetically()
-            .SortOperationsByMethod()
-
-            // Operations & schemas
-            .ShowOperationId()
-            .PreserveSchemaPropertyOrder()
-
-            // Code samples
-            .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
-
-        // Authentication
-        var keycloakClientId = builder.Configuration["Keycloak:ClientId"]!;
-
-        options.AddAuthorizationCodeFlow(nameof(SecuritySchemeType.OAuth2), flow =>
-        {
-            flow.WithClientId(keycloakClientId)
-                .WithSelectedScopes("openid", "profile")
-                .WithPkce(Pkce.Sha256);
-        });
+        flow.WithClientId(keycloakClientId)
+            .WithSelectedScopes("openid", "profile")
+            .WithPkce(Pkce.Sha256);
     });
+});
 
-    await app.ApplyMigrationsAsync();
-}
+await app.ApplyMigrationsAsync();
 
 app.UseExceptionHandler();
 
