@@ -18,6 +18,24 @@ public static class DependencyInjection
 {
     public static void AddApi(this WebApplicationBuilder builder)
     {
+        builder.Services.AddOptions<CorsOptions>()
+            .Bind(builder.Configuration.GetSection(CorsOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        var corsOptions = builder.Configuration.GetSection("Cors").Get<CorsOptions>()!;
+
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy(CorsOptions.PolicyName,
+                policy =>
+                {
+                    policy.WithOrigins(corsOptions.AllowedOrigins)
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+        });
+
         builder.Services.AddControllers(options =>
             {
                 options.ReturnHttpNotAcceptable = true;

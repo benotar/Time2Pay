@@ -42,13 +42,13 @@ public class WorkDayService : IWorkDayService
     }
 
     public async Task<Result<PaginationResult<WorkDayModel>>> GetAsync(string userId, string employmentId,
-        CommonQueryParameters query,
-        CancellationToken cancellationToken)
+        WorkDayQueryParameters query, CancellationToken cancellationToken)
     {
         var models = await _dbContext.WorkDays
             .AsNoTracking()
             .ByEmploymentId(employmentId)
             .ByUserId(userId)
+            .Where(day => day.Date >= query.From && day.Date <= query.To)
             .OrderBy(day => day.CreatedAtUtc)
             .Select(WorkDayHelpers.ProjectToModel())
             .CreatePaginationResultAsync(query.Page, query.PageSize, cancellationToken);
@@ -68,7 +68,7 @@ public class WorkDayService : IWorkDayService
 
         var employment = await _dbContext.Employments
             .Where(emp => emp.Id == employmentId)
-            .Select(EmploymentHelpers.ProjectToCheck(emp => emp.WorkDays.Any(wd => wd.Date == model.Date)))
+            .Select(EmploymentHelpers.ProjectToCheckValue(emp => emp.WorkDays.Any(wd => wd.Date == model.Date)))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (employment is null)

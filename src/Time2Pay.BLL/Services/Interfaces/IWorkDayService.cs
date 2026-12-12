@@ -9,7 +9,7 @@ public interface IWorkDayService
     Task<Result<WorkDayModel>> GetByIdAsync(string userId, string employmentId, string id,
         CancellationToken cancellationToken);
 
-    Task<Result<PaginationResult<WorkDayModel>>> GetAsync(string userId, string employmentId, CommonQueryParameters query,
+    Task<Result<PaginationResult<WorkDayModel>>> GetAsync(string userId, string employmentId, WorkDayQueryParameters query,
         CancellationToken cancellationToken);
 
     Task<Result<WorkDayModel>> CreateAsync(string userId, string employmentId, CreateWorkDayModel model,

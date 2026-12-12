@@ -69,7 +69,7 @@ public class CompensationRateService : ICompensationRateService
 
         var employmentCheck = await _dbContext.Employments
             .Where(emp => emp.Id == employmentId)
-            .Select(EmploymentHelpers.ProjectToCheck(emp => emp.CompensationRates.Any(rate =>
+            .Select(EmploymentHelpers.ProjectToCheckValue(emp => emp.CompensationRates.Any(rate =>
                 rate.Period.Start <= newEnd && model.Period.Start <= (rate.Period.End ?? DateOnly.MaxValue))))
             .FirstOrDefaultAsync(cancellationToken);
 

@@ -33,7 +33,7 @@ public static class EmploymentHelpers
         return Expression;
     }
 
-    public static Expression<Func<Employment, EmploymentValueCheck>> ProjectToCheck(Expression<Func<Employment, bool>> check)
+    public static Expression<Func<Employment, EmploymentValueCheck>> ProjectToCheckValue(Expression<Func<Employment, bool>> check)
     {
         var parameter = CheckExpression.Parameters[0];
 
