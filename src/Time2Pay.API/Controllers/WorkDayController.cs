@@ -28,11 +28,10 @@ public class WorkDayController : BaseController
 
     [HttpGet]
     public async Task<ActionResult<PaginationResult<WorkDayModel>>> GetCollection(string employmentId,
-        [FromQuery] CommonQueryParameters query,
+        [FromQuery] WorkDayQueryParameters query,
         CancellationToken cancellationToken)
     {
         var result = await _workDayService.GetAsync(UserId, employmentId, query, cancellationToken);
-
         return result.Match(models => Ok(models), ToProblem);
     }
 
@@ -48,5 +47,12 @@ public class WorkDayController : BaseController
                 },
                 model),
             ToProblem);
+    }
+
+    [HttpGet("statistics/")]
+    public async Task<ActionResult> EvaluateExpectedSalary(string employmentId, WorkDayStatisticsQueryParameters query,
+        CancellationToken cancellationToken)
+    {
+        return Ok();
     }
 }

@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using Time2Pay.API;
+using Time2Pay.API.Options;
 using Time2Pay.BLL;
 using Time2Pay.DAL;
 
@@ -53,6 +54,8 @@ app.MapScalarApiReference("/docs", options =>
 await app.ApplyMigrationsAsync();
 
 app.UseExceptionHandler();
+
+app.UseCors(CorsOptions.PolicyName);
 
 app.UseAuthentication();
 
