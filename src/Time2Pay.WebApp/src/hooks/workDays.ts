@@ -1,5 +1,6 @@
-﻿import {$api} from "../api/client.ts";
-import {useQueryClient} from "@tanstack/react-query";
+﻿import {$api, retryUnlessClientError} from "../api/client.ts";
+import {keepPreviousData, useQueryClient} from "@tanstack/react-query";
+import type {SalaryType} from "../api/types.ts";
 
 export const useCreateWorkDay = () => {
     const queryClient = useQueryClient();
@@ -7,7 +8,8 @@ export const useCreateWorkDay = () => {
     return $api.useMutation("post", "/employments/{employmentId}/workdays", {
         onSuccess: (createdWorkDay) => {
             console.log("Created", createdWorkDay);
-            void queryClient.invalidateQueries({queryKey: ["get", "/employments/{employmentId}/workdays"]})
+            void queryClient.invalidateQueries({queryKey: ["get", "/employments/{employmentId}/workdays"]});
+            void queryClient.invalidateQueries({queryKey: ["get", "/employments/{employmentId}/workdays/statistics"]});
         }
     });
 }
@@ -32,5 +34,29 @@ export const useGetWorkDays = (props: useGetWorkDaysProps) => {
                 To: props.to
             }
         }
+    });
+}
+
+type useGetWorkDayStatisticsProps = {
+    employmentId: string;
+    from: string;
+    to: string;
+    salaryType: SalaryType;
+};
+export const useGetWorkDayStatistics = (props: useGetWorkDayStatisticsProps) => {
+    return $api.useQuery("get", "/employments/{employmentId}/workdays/statistics", {
+        params: {
+            path: {
+                employmentId: props.employmentId
+            },
+            query: {
+                From: props.from,
+                To: props.to,
+                SalaryType: props.salaryType
+            }
+        }
+    }, {
+        retry: retryUnlessClientError,
+        placeholderData: keepPreviousData
     });
 }

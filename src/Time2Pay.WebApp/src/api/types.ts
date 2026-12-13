@@ -6,7 +6,20 @@ export type WorkDayModel = components["schemas"]["WorkDayModel"];
 
 export type DayType = components["schemas"]["DayType"];
 
-// "None" — службове значення бека, у UI не показується
+export type SalaryType = Exclude<components["schemas"]["SalaryType"], "None">;
+
+export type WorkDayStatisticsModel = components["schemas"]["WorkDayStatisticsModel"];
+
+export const SALARY_TYPES: Record<SalaryType, { label: string; salaryLabel: string }> = {
+    Expected: {label: "Очікувана", salaryLabel: "Очікувана зарплата"},
+    Actual: {label: "Фактична", salaryLabel: "Фактична зарплата"},
+};
+
+export const STATISTICS_ERRORS = {
+    noRate: "CompensationRate.NotFound",
+    noWorkDays: "WorkDayErrors.NotFound",
+} as const;
+
 export const DAY_TYPES: Record<Exclude<DayType, "None">, { label: string; color: string }> = {
     Work: {label: "Робочий", color: "blue"},
     Vacation: {label: "Відпустка", color: "teal"},

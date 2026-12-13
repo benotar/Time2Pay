@@ -3,11 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using Time2Pay.BLL.Errors;
 using Time2Pay.BLL.Mapping.Employments;
 using Time2Pay.BLL.Mapping.WorkDays;
+using Time2Pay.BLL.Models;
 using Time2Pay.BLL.Services.Interfaces;
 using Time2Pay.BLL.Utils;
 using Time2Pay.DAL;
 using Time2Pay.DTO.Common;
 using Time2Pay.DTO.WorkDays;
+using Time2Pay.Shared.Enums;
 
 namespace Time2Pay.BLL.Services;
 
@@ -67,7 +69,7 @@ public class WorkDayService : IWorkDayService
         }
 
         var employment = await _dbContext.Employments
-            .Where(emp => emp.Id == employmentId)
+            .Where(emp => emp.UserId == userId && emp.Id == employmentId)
             .Select(EmploymentHelpers.ProjectToCheckValue(emp => emp.WorkDays.Any(wd => wd.Date == model.Date)))
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -93,5 +95,97 @@ public class WorkDayService : IWorkDayService
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return entity.ToModel();
+    }
+
+    public async Task<Result<WorkDayStatisticsModel>> CollectStatistics(string userId, string employmentId,
+        WorkDayStatisticsQueryParameters query, CancellationToken cancellationToken)
+    {
+        // TODO Handle actual salary type
+        if (query.SalaryType == SalaryType.Actual)
+        {
+            return new WorkDayStatisticsModel();
+        }
+
+        var ratesByPeriod = await _dbContext.CompensationRates
+            .ByUserId(userId)
+            .ByEmploymentId(employmentId)
+            .Where(rate => rate.Period.Start <= query.To &&
+                           (rate.Period.End == null || rate.Period.End >= query.From))
+            .ToDictionaryAsync(rate => rate.Period, rate => new RateModel(rate.Amount, rate.Currency, rate.RateType),
+                cancellationToken);
+
+        if (ratesByPeriod.Count == 0)
+        {
+            return Result.Failure<WorkDayStatisticsModel>(CompensationRateErrors.NotPeriodFound());
+        }
+
+        var days = await _dbContext.WorkDays
+            .ByUserId(userId)
+            .ByEmploymentId(employmentId)
+            .Where(day => day.Date >= query.From && day.Date <= query.To)
+            .Where(day => day.DayType == DayType.Work)
+            .ToDictionaryAsync(day => day.Date, day => day.DurationMinutes ?? 0, cancellationToken);
+
+        if (days.Count == 0)
+        {
+            return Result.Failure<WorkDayStatisticsModel>(WorkDayErrors.NotPeriodFound());
+        }
+
+        var result = new WorkDayStatisticsModel
+        {
+            WorkedDays = days.Count,
+            SalaryType = SalaryType.Expected
+        };
+
+        foreach (var (date, duration) in days)
+        {
+            var (rateRage, rate) = ratesByPeriod.FirstOrDefault(rate =>
+                rate.Key.Start <= date && (rate.Key.End == null || rate.Key.End >= date));
+
+            if (rateRage is null)
+            {
+                result.DaysWithoutRate.Add(date);
+                continue;
+            }
+
+            result.WorkedHours += duration / 60;
+
+            switch (rate.RateType)
+            {
+                case RateType.Hourly:
+                    var salary = duration / 60m * rate.Amount;
+                    SetSalary(result.Salary, rate.Currency, salary);
+                    break;
+                case RateType.Monthly:
+                    // TODO Handle this branch
+                    break;
+                case RateType.None:
+                default:
+                    break;
+            }
+        }
+
+        return result;
+    }
+
+
+    private static void SetSalary(Dictionary<Currency, decimal> salary, Currency currency, decimal value)
+    {
+        // TODO Get the actual currency course
+        switch (currency)
+        {
+            case Currency.Uah:
+                salary[Currency.Uah] = salary.GetValueOrDefault(Currency.Uah) + value;
+                break;
+            case Currency.Usd:
+                salary[Currency.Usd] = salary.GetValueOrDefault(Currency.Usd) + value * 45;
+                break;
+            case Currency.Eur:
+                salary[Currency.Eur] = salary.GetValueOrDefault(Currency.Eur) + value * 49;
+                break;
+            case Currency.None:
+            default:
+                return;
+        }
     }
 }

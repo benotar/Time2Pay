@@ -8,6 +8,7 @@ import {
     Loader,
     Modal,
     Paper,
+    SegmentedControl,
     Select,
     SimpleGrid,
     Stack,
@@ -16,16 +17,18 @@ import {
 } from "@mantine/core";
 import {Calendar} from "@mantine/dates";
 import dayjs from "dayjs";
-import {DAY_TYPES, type EmploymentModel, type WorkDayModel} from "../api/types.ts";
+import {
+    DAY_TYPES,
+    type EmploymentModel,
+    SALARY_TYPES,
+    type SalaryType,
+    STATISTICS_ERRORS,
+    type WorkDayModel,
+    type WorkDayStatisticsModel
+} from "../api/types.ts";
 import {type CreateWorkDayModel, WorkDayForm} from "./WorkDayForm.tsx";
-import {useCreateWorkDay, useGetWorkDays} from "../hooks/workDays.ts";
-
-type MonthSummary = {
-    workedDays: number;
-    workedHours: number;
-    expectedSalary: number;
-    currency: string
-};
+import {useCreateWorkDay, useGetWorkDays, useGetWorkDayStatistics} from "../hooks/workDays.ts";
+import {ApiError} from "../api/client.ts";
 
 type MonthViewProps = {
     employments: EmploymentModel[];
@@ -36,6 +39,7 @@ export function MonthView({employments, onAddEmployment}: MonthViewProps) {
     const [employmentId, setEmploymentId] = useState(employments[0].id);
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
     const [month, setMonth] = useState(() => dayjs().startOf("month").format("YYYY-MM-DD"));
+    const [salaryType, setSalaryType] = useState<SalaryType>("Expected");
 
     const from = dayjs(month).startOf("month").format("YYYY-MM-DD");
     const to = dayjs(month).endOf("month").format("YYYY-MM-DD");
@@ -49,19 +53,30 @@ export function MonthView({employments, onAddEmployment}: MonthViewProps) {
         to
     });
 
+    const statisticsQuery = useGetWorkDayStatistics({employmentId, from, to, salaryType});
+
     const createWorkDayQuery = useCreateWorkDay();
 
-    // TODO: API — робочі дні employmentId за місяць month (потрібен фільтр from/to на беку)
     const workDays: WorkDayModel[] = getWorkDaysQuery?.data?.items ?? [];
+    
     const workDaysLoading = getWorkDaysQuery.isLoading;
+    
+    const statisticsError: unknown = statisticsQuery.error;
+    
+    const errorCode = statisticsError instanceof ApiError && statisticsError.status === 404
+        ? statisticsError.problem?.title
+        : undefined;
+    
+    const noRate = errorCode === STATISTICS_ERRORS.noRate;
+    
+    const noWorkDays = errorCode === STATISTICS_ERRORS.noWorkDays;
+    
+    const statisticsFailed = statisticsError != null && !noRate && !noWorkDays;
 
-    // TODO: API — зведення за місяць (ендпоінта ще немає)
-    const summary = null as MonthSummary | null;
+    const statistics: WorkDayStatisticsModel | undefined = statisticsError ? undefined : statisticsQuery.data;
+    
+    const daysWithoutRate = statistics?.daysWithoutRate ?? [];
 
-    // TODO: API — чи є в місця роботи ставка на цей місяць
-    const hasRate = false;
-
-    // TODO: API — useMutation створення робочого дня; closeDay() тільки після успіху
     const handleCreateWorkDay = (values: CreateWorkDayModel) => {
         console.log(employmentId, values);
 
@@ -86,36 +101,78 @@ export function MonthView({employments, onAddEmployment}: MonthViewProps) {
 
     return (
         <Stack mt="md" gap="lg">
-            <Group justify="space-between">
-                {employments.length > 1 ? (
-                    <Select
-                        aria-label="Місце роботи"
-                        data={employments.map((e) => ({value: e.id, label: e.name}))}
-                        value={employmentId}
-                        onChange={(v) => v && setEmploymentId(v)}
-                        allowDeselect={false}
-                        w={260}
-                    />
-                ) : (
-                    <Title order={2}>{employment.name}</Title>
-                )}
+            <Group justify="space-between" align="flex-start">
+                <Stack gap={4} maw={520}>
+                    {employments.length > 1 ? (
+                        <Select
+                            aria-label="Місце роботи"
+                            data={employments.map((e) => ({value: e.id, label: e.name}))}
+                            value={employmentId}
+                            onChange={(v) => v && setEmploymentId(v)}
+                            allowDeselect={false}
+                            w={260}
+                        />
+                    ) : (
+                        <Title order={2}>{employment.name}</Title>
+                    )}
+                    {employment.description && (
+                        <Text size="sm" c="dimmed" style={{whiteSpace: "pre-line"}}>
+                            {employment.description}
+                        </Text>
+                    )}
+                </Stack>
                 <Button variant="subtle" onClick={onAddEmployment}>Додати місце роботи</Button>
             </Group>
 
-            {!hasRate && (
+            {noRate && (
                 <Alert color="yellow" variant="outline" title="Немає ставки">
-                    Додайте ставку для цього місця роботи, щоб бачити очікувану зарплату.
+                    Додайте ставку для цього місця роботи, щоб бачити зарплату за цей місяць.
                 </Alert>
             )}
 
-            <SimpleGrid cols={{base: 1, sm: 3}}>
-                <StatTile label="Робочих днів" value={summary ? String(summary.workedDays) : "—"}/>
-                <StatTile label="Годин" value={summary ? String(summary.workedHours) : "—"}/>
-                <StatTile
-                    label="Очікувана зарплата"
-                    value={summary ? `${summary.expectedSalary.toLocaleString("uk-UA")} ${summary.currency}` : "—"}
-                />
-            </SimpleGrid>
+            {daysWithoutRate.length > 0 && (
+                <Alert color="yellow" variant="outline" title="Дні без ставки">
+                    Ці дні не враховані в зарплаті: {formatDates(daysWithoutRate)}.
+                </Alert>
+            )}
+
+            {statisticsFailed && (
+                <Alert color="red" variant="outline" title="Не вдалося порахувати статистику">
+                    <Group justify="space-between">
+                        <Text size="sm">Спробуйте ще раз.</Text>
+                        <Button size="xs" variant="light" color="red" onClick={() => statisticsQuery.refetch()}>
+                            Оновити
+                        </Button>
+                    </Group>
+                </Alert>
+            )}
+
+            <Stack gap="xs">
+                <Group justify="space-between">
+                    <Text fw={600}>Підсумок за місяць</Text>
+                    <SegmentedControl
+                        size="xs"
+                        value={salaryType}
+                        onChange={(v) => setSalaryType(v as SalaryType)}
+                        data={Object.entries(SALARY_TYPES).map(([value, {label}]) => ({value, label}))}
+                    />
+                </Group>
+                <SimpleGrid cols={{base: 1, sm: 3}} pos="relative">
+                    {statisticsQuery.isFetching && <Loader size="xs" pos="absolute" top={-24} right={0}/>}
+                    <StatTile
+                        label="Робочих днів"
+                        value={noWorkDays ? "0" : statistics ? String(statistics.workedDays ?? 0) : "—"}
+                    />
+                    <StatTile
+                        label="Годин"
+                        value={noWorkDays ? "0" : statistics ? String(statistics.workedHours ?? 0) : "—"}
+                    />
+                    <StatTile
+                        label={SALARY_TYPES[salaryType].salaryLabel}
+                        value={formatSalary(statistics?.salary)}
+                    />
+                </SimpleGrid>
+            </Stack>
 
             <Paper withBorder radius="md" p="md" pos="relative">
                 {workDaysLoading && <Loader size="sm" pos="absolute" top={16} right={16}/>}
@@ -181,9 +238,32 @@ function StatTile({label, value}: { label: string; value: string }) {
     return (
         <Paper withBorder radius="md" p="md">
             <Text size="sm" c="dimmed">{label}</Text>
-            <Text size="xl" fw={600}>{value}</Text>
+            <Text size="xl" fw={600} style={{whiteSpace: "pre-line"}}>{value}</Text>
         </Paper>
     );
+}
+
+function formatSalary(salary: WorkDayStatisticsModel["salary"]): string {
+    const entries = Object.entries(salary ?? {}).filter(([, amount]) => Number(amount) !== 0);
+
+    if (entries.length === 0) {
+        return "—";
+    }
+
+    return entries
+        .map(([currency, amount]) => new Intl.NumberFormat("uk-UA", {
+            style: "currency",
+            currency: currency.toUpperCase(),
+            maximumFractionDigits: 2
+        }).format(Number(amount)))
+        .join("\n");
+}
+
+function formatDates(dates: string[]): string {
+    return dates
+        .toSorted()
+        .map((date) => dayjs(date).locale("uk").format("D MMMM"))
+        .join(", ");
 }
 
 function WorkDayDetails({workDay}: { workDay: WorkDayModel }) {

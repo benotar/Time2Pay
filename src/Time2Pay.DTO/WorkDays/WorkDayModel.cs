@@ -16,3 +16,4 @@ public sealed record WorkDayModel
     public required DateTimeOffset CreatedAtUtc { get; init; }
     public DateTimeOffset? LastModifiedAtUtc { get; init; }
 }
+

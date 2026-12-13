@@ -25,6 +25,11 @@ export function DashboardPage() {
         }
     });
 
+    const handleClose = () => {
+        createEmployment.reset();
+        close();
+    }
+
     const handleCreate = (values: EmploymentFormResult) => {
         console.log(values);
 
@@ -65,11 +70,11 @@ export function DashboardPage() {
                 <MonthView employments={employments.items ?? []} onAddEmployment={open}/>
             )}
 
-            <Modal opened={opened} onClose={close} title="Нове місце роботи">
+            <Modal opened={opened} onClose={handleClose} title="Нове місце роботи">
                 {createEmployment.error ? (
                     <Alert color="red" mb="md">Не вдалося зберегти. Спробуйте ще раз.</Alert>
                 ) : null}
-                <EmploymentForm onSubmit={handleCreate} onCancel={close} loading={createEmployment.isPending}/>
+                <EmploymentForm onSubmit={handleCreate} onCancel={handleClose} loading={createEmployment.isPending}/>
             </Modal>
         </>
     );

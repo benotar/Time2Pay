@@ -10,6 +10,12 @@ public static class WorkDayErrors
         return CommonErrors.NotFound(id, nameof(WorkDay));
     }
 
+    public static Error NotPeriodFound()
+    {
+        return Error.NotFound($"{nameof(WorkDayErrors)}.NotFound",
+            "The work days by the given period was not found in the database");
+    }
+
     public static Error Conflict(string userId, string employmentId, DateOnly date)
     {
         return Error.Conflict($"{nameof(WorkDay)}.{nameof(ErrorType.Conflict)}",
