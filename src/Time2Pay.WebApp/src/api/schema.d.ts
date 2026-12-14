@@ -350,11 +350,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    From?: string;
+                    To?: string;
                     Search?: string;
                     Page?: number | string;
                     PageSize?: number | string;
-                    From?: string;
-                    To?: string;
                 };
                 header?: never;
                 path: {
@@ -408,6 +408,49 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employments/{employmentId}/workdays/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    SalaryType?: components["schemas"]["SalaryType"];
+                    From?: string;
+                    To?: string;
+                };
+                header?: never;
+                path: {
+                    employmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WorkDayStatisticsModel"];
+                        "application/json": components["schemas"]["WorkDayStatisticsModel"];
+                        "text/json": components["schemas"]["WorkDayStatisticsModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -517,6 +560,8 @@ export interface components {
         };
         /** @enum {unknown} */
         RateType: "None" | "Hourly" | "Monthly";
+        /** @enum {unknown} */
+        SalaryType: "None" | "Expected" | "Actual";
         UpdateEmploymentModel: {
             name: string;
             description?: null | string;
@@ -541,6 +586,17 @@ export interface components {
             createdAtUtc: string;
             /** Format: date-time */
             lastModifiedAtUtc?: null | string;
+        };
+        WorkDayStatisticsModel: {
+            /** Format: int32 */
+            workedDays?: number | string;
+            /** Format: int32 */
+            workedHours?: number | string;
+            daysWithoutRate?: string[];
+            salary?: {
+                [key: string]: number | string;
+            };
+            salaryType?: components["schemas"]["SalaryType"];
         };
     };
     responses: never;

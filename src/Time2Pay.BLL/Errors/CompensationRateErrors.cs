@@ -10,8 +10,15 @@ public static class CompensationRateErrors
         return CommonErrors.NotFound(id, nameof(CompensationRate));
     }
 
+    public static Error NotPeriodFound()
+    {
+        return Error.NotFound($"{nameof(CompensationRate)}.NotFound",
+            "The rates by the given period was not found in the database");
+    }
+
     public static Error Conflict()
     {
-        return Error.Conflict($"{nameof(CompensationRate)}.Conflict", "There is already an active compensation rate or overlap");
+        return Error.Conflict($"{nameof(CompensationRate)}.Conflict",
+            "There is already an active compensation rate or overlap");
     }
 }
