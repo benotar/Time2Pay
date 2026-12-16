@@ -17,4 +17,9 @@ public interface IWorkDayService
 
     Task<Result<WorkDayStatisticsModel>> CollectStatistics(string userId, string employmentId,
         WorkDayStatisticsQueryParameters query, CancellationToken cancellationToken);
+
+    Task<Result> UpdateAsync(string userId, string employmentId, string id, UpdateWorkDayModel model,
+        CancellationToken cancellationToken);
+
+    Task<Result> DeleteAsync(string userId, string employmentId, string id, CancellationToken cancellationToken);
 }

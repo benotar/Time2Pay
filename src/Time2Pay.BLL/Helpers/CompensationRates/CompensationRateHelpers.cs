@@ -3,7 +3,7 @@ using Time2Pay.DAL.Entities;
 using Time2Pay.DAL.Utils;
 using Time2Pay.DTO.CompensationRates;
 
-namespace Time2Pay.BLL.Mapping.CompensationRates;
+namespace Time2Pay.BLL.Helpers.CompensationRates;
 
 public static class CompensationRateHelpers
 {

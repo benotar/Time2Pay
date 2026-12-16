@@ -1,10 +1,11 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Query;
 using Time2Pay.DAL.Entities;
+using Time2Pay.DAL.Providers.Interfaces;
 using Time2Pay.DAL.Utils;
 using Time2Pay.DTO.Employments;
 
-namespace Time2Pay.BLL.Mapping.Employments;
+namespace Time2Pay.BLL.Helpers.Employments;
 
 public static class EmploymentHelpers
 {
@@ -44,6 +45,21 @@ public static class EmploymentHelpers
         return System.Linq.Expressions.Expression.Lambda<Func<Employment, EmploymentValueCheck>>(body, parameter);
     }
 
+    public static Action<UpdateSettersBuilder<Employment>> ProjectToUpdate(UpdateEmploymentModel model,
+        IDateTimeOffsetProvider dateTimeOffsetProvider)
+    {
+        return settersBuilder => settersBuilder.SetProperty(employment => employment.Name, model.Name)
+            .SetProperty(employment => employment.Description, model.Description)
+            .SetProperty(employment => employment.Period, model.Period)
+            .SetProperty(employment => employment.LastModifiedAtUtc, dateTimeOffsetProvider.UtcNow);
+    }
+
+    public static Action<UpdateSettersBuilder<Employment>> ProjectToDelete(IDateTimeOffsetProvider dateTimeOffsetProvider)
+    {
+        return settersBuilder => settersBuilder.SetProperty(employment => employment.IsDeleted, true)
+            .SetProperty(employment => employment.DeletedAtUtc, dateTimeOffsetProvider.UtcNow);
+    }
+
     public static EmploymentModel ToModel(this Employment entity)
     {
         return Func(entity);
@@ -61,11 +77,17 @@ public static class EmploymentHelpers
         };
     }
 
-    public static void UpdateFromModel(this Employment employment, UpdateEmploymentModel model)
+    extension(IQueryable<Employment> query)
     {
-        employment.Name = model.Name;
-        employment.Description = model.Description;
-        employment.Period = model.Period;
+        public IQueryable<Employment> ByUserId(string userId)
+        {
+            return query.Where(employment => employment.UserId == userId);
+        }
+
+        public IQueryable<Employment> ByNotDeleted()
+        {
+            return query.Where(employment => !employment.IsDeleted);
+        }
     }
 
     extension<T>(IQueryable<T> query) where T : class, IEmploymentScoped

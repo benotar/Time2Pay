@@ -1,7 +1,8 @@
 ﻿using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Time2Pay.BLL.Errors;
-using Time2Pay.BLL.Mapping.Employments;
+using Time2Pay.BLL.Helpers;
+using Time2Pay.BLL.Helpers.Employments;
 using Time2Pay.BLL.Services.Interfaces;
 using Time2Pay.BLL.Utils;
 using Time2Pay.DAL;
@@ -14,24 +15,25 @@ namespace Time2Pay.BLL.Services;
 public sealed class EmploymentService : IEmploymentService
 {
     private readonly IValidator<CreateEmploymentModel> _createValidator;
-    private readonly IDateTimeOffsetProvider _dateTimeOffset;
+    private readonly IDateTimeOffsetProvider _dateTimeOffsetProvider;
     private readonly Time2PayDbContext _dbContext;
     private readonly IValidator<UpdateEmploymentModel> _updateValidator;
 
-    public EmploymentService(IValidator<CreateEmploymentModel> createValidator, IDateTimeOffsetProvider dateTimeOffset,
-        Time2PayDbContext dbContext, IValidator<UpdateEmploymentModel> updateValidator)
+    public EmploymentService(IValidator<CreateEmploymentModel> createValidator, Time2PayDbContext dbContext,
+        IValidator<UpdateEmploymentModel> updateValidator, IDateTimeOffsetProvider dateTimeOffsetProvider)
     {
         _dbContext = dbContext;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
-        _dateTimeOffset = dateTimeOffset;
+        _dateTimeOffsetProvider = dateTimeOffsetProvider;
     }
 
     public async Task<Result<EmploymentModel>> GetByIdAsync(string userId, string id, CancellationToken cancellationToken)
     {
         var model = await _dbContext.Employments
             .AsNoTracking()
-            .Where(emp => emp.UserId == userId && emp.Id == id)
+            .ById(id)
+            .ByUserId(userId)
             .Select(EmploymentHelpers.ProjectToModel())
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -48,9 +50,9 @@ public sealed class EmploymentService : IEmploymentService
     {
         var models = await _dbContext.Employments
             .AsNoTracking()
-            .Where(emp => emp.UserId == userId)
+            .ByUserId(userId)
             .WhereAnyContains(query.Search, emp => emp.Name, emp => emp.Description)
-            .OrderBy(emp => emp.CreatedAtUtc)
+            .OrderBy(employment => employment.CreatedAtUtc)
             .Select(EmploymentHelpers.ProjectToModel())
             .CreatePaginationResultAsync(query.Page, query.PageSize, cancellationToken);
 
@@ -86,31 +88,22 @@ public sealed class EmploymentService : IEmploymentService
             return Result.Failure(ValidationViolation.FromResult(validationResult));
         }
 
-        var employment = await _dbContext.Employments.FirstOrDefaultAsync(emp => emp.UserId == userId && emp.Id == id,
-            cancellationToken);
-
-        if (employment is null)
-        {
-            return Result.Failure(EmploymentErrors.NotFound(id));
-        }
-
-        employment.UpdateFromModel(model);
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        await _dbContext.Employments
+            .ById(id)
+            .ByUserId(userId)
+            .ByNotDeleted()
+            .ExecuteUpdateAsync(EmploymentHelpers.ProjectToUpdate(model, _dateTimeOffsetProvider), cancellationToken);
 
         return Result.Success();
     }
 
     public async Task<Result> DeleteAsync(string userId, string id, CancellationToken cancellationToken)
     {
-        var affectedRows = await _dbContext.Employments.Where(emp => emp.UserId == userId &&
-                                                                     emp.Id == id && !emp.IsDeleted)
-            .ExecuteUpdateAsync(x => x.SetProperty(emp => emp.IsDeleted, true)
-                    .SetProperty(emp => emp.DeletedAtUtc, _dateTimeOffset.UtcNow),
-                cancellationToken);
+        await _dbContext.Employments.ById(id)
+            .ByUserId(userId)
+            .ByNotDeleted()
+            .ExecuteUpdateAsync(EmploymentHelpers.ProjectToDelete(_dateTimeOffsetProvider), cancellationToken);
 
-        return affectedRows == 0
-            ? Result.Failure(EmploymentErrors.NotFound(id))
-            : Result.Success();
+        return Result.Success();
     }
 }

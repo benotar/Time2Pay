@@ -50,6 +50,21 @@ public class WorkDayController : BaseController
             ToProblem);
     }
 
+    [HttpPut("{id}")]
+    public async Task<ActionResult> Update(string employmentId, string id, UpdateWorkDayModel request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _workDayService.UpdateAsync(UserId, employmentId, id, request, cancellationToken);
+        return result.Match(NoContent, ToProblem);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete(string employmentId, string id, CancellationToken cancellationToken)
+    {
+        var result = await _workDayService.DeleteAsync(UserId, employmentId, id, cancellationToken);
+        return result.Match(NoContent, ToProblem);
+    }
+
     [HttpGet("statistics")]
     public async Task<ActionResult<WorkDayStatisticsModel>> CollectStatistics(string employmentId,
         [FromQuery] WorkDayStatisticsQueryParameters query, CancellationToken cancellationToken)
