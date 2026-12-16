@@ -1,9 +1,11 @@
 ﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore.Query;
 using Time2Pay.DAL.Entities;
+using Time2Pay.DAL.Providers.Interfaces;
 using Time2Pay.DAL.Utils;
 using Time2Pay.DTO.CompensationRates;
 
-namespace Time2Pay.BLL.Mapping.CompensationRates;
+namespace Time2Pay.BLL.Helpers.CompensationRates;
 
 public static class CompensationRateHelpers
 {
@@ -25,6 +27,17 @@ public static class CompensationRateHelpers
     public static Expression<Func<CompensationRate, CompensationRateModel>> ProjectToModel()
     {
         return Expression;
+    }
+
+    public static Action<UpdateSettersBuilder<CompensationRate>> ProjectToSetters(UpdateCompensationRateModel model,
+        IDateTimeOffsetProvider dateTimeOffsetProvider)
+    {
+        return settersBuilder => settersBuilder
+            .SetProperty(rate => rate.RateType, model.RateType)
+            .SetProperty(rate => rate.Amount, model.Amount)
+            .SetProperty(rate => rate.Currency, model.Currency)
+            .SetProperty(rate => rate.Period, model.Period)
+            .SetProperty(rate => rate.LastModifiedAtUtc, dateTimeOffsetProvider.UtcNow);
     }
 
     public static CompensationRateModel ToModel(this CompensationRate entity)

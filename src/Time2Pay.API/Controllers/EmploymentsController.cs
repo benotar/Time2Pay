@@ -23,7 +23,6 @@ public sealed class EmploymentsController : BaseController
     public async Task<ActionResult<EmploymentModel>> Get(string id, CancellationToken cancellationToken)
     {
         var result = await _employmentService.GetByIdAsync(UserId, id, cancellationToken);
-
         return result.Match(model => Ok(model), ToProblem);
     }
 
@@ -32,7 +31,6 @@ public sealed class EmploymentsController : BaseController
         CancellationToken cancellationToken)
     {
         var result = await _employmentService.GetAsync(UserId, query, cancellationToken);
-
         return result.Match(models => Ok(models), ToProblem);
     }
 
@@ -41,7 +39,6 @@ public sealed class EmploymentsController : BaseController
         CancellationToken cancellationToken)
     {
         var result = await _employmentService.CreateAsync(UserId, request, cancellationToken);
-
         return result.Match(model => CreatedAtAction(nameof(Get), new { id = model.Id }, model), ToProblem);
     }
 
@@ -50,7 +47,6 @@ public sealed class EmploymentsController : BaseController
         CancellationToken cancellationToken)
     {
         var result = await _employmentService.UpdateAsync(UserId, id, request, cancellationToken);
-
         return result.Match(NoContent, ToProblem);
     }
 
@@ -58,7 +54,6 @@ public sealed class EmploymentsController : BaseController
     public async Task<ActionResult> Delete(string id, CancellationToken cancellationToken)
     {
         var result = await _employmentService.DeleteAsync(UserId, id, cancellationToken);
-
         return result.Match(NoContent, ToProblem);
     }
 }

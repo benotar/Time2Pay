@@ -14,4 +14,9 @@ public interface ICompensationRateService
 
     Task<Result<CompensationRateModel>> CreateAsync(string userId, string employmentId, CreateCompensationRateModel model,
         CancellationToken cancellationToken);
+
+    Task<Result> UpdateAsync(string userId, string employmentId, string id, UpdateCompensationRateModel model,
+        CancellationToken cancellationToken);
+
+    Task<Result> DeleteAsync(string userId, string employmentId, string id, CancellationToken cancellationToken);
 }
