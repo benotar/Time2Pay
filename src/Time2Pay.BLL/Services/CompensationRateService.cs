@@ -7,6 +7,7 @@ using Time2Pay.BLL.Helpers.Employments;
 using Time2Pay.BLL.Services.Interfaces;
 using Time2Pay.BLL.Utils;
 using Time2Pay.DAL;
+using Time2Pay.DAL.Providers.Interfaces;
 using Time2Pay.DTO.Common;
 using Time2Pay.DTO.CompensationRates;
 
@@ -15,12 +16,17 @@ namespace Time2Pay.BLL.Services;
 public class CompensationRateService : ICompensationRateService
 {
     private readonly IValidator<CreateCompensationRateModel> _createValidator;
+    private readonly IDateTimeOffsetProvider _dateTimeOffsetProvider;
     private readonly Time2PayDbContext _dbContext;
+    private readonly IValidator<UpdateCompensationRateModel> _updateValidator;
 
-    public CompensationRateService(Time2PayDbContext dbContext, IValidator<CreateCompensationRateModel> createValidator)
+    public CompensationRateService(Time2PayDbContext dbContext, IValidator<CreateCompensationRateModel> createValidator,
+        IValidator<UpdateCompensationRateModel> updateValidator, IDateTimeOffsetProvider dateTimeOffsetProvider)
     {
         _dbContext = dbContext;
         _createValidator = createValidator;
+        _updateValidator = updateValidator;
+        _dateTimeOffsetProvider = dateTimeOffsetProvider;
     }
 
     public async Task<Result<CompensationRateModel>> GetByIdAsync(string userId, string employmentId, string id,
@@ -97,5 +103,35 @@ public class CompensationRateService : ICompensationRateService
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return entity.ToModel();
+    }
+
+    public async Task<Result> UpdateAsync(string userId, string employmentId, string id, UpdateCompensationRateModel model,
+        CancellationToken cancellationToken)
+    {
+        var validationResult = await _updateValidator.ValidateAsync(model, cancellationToken);
+
+        if (!validationResult.IsValid)
+        {
+            return Result.Failure(ValidationViolation.FromResult(validationResult));
+        }
+
+        await _dbContext.CompensationRates
+            .ById(id)
+            .ByUserId(userId)
+            .ByEmploymentId(employmentId)
+            .ExecuteUpdateAsync(CompensationRateHelpers.ProjectToSetters(model, _dateTimeOffsetProvider), cancellationToken);
+
+        return Result.Success();
+    }
+
+    public async Task<Result> DeleteAsync(string userId, string employmentId, string id, CancellationToken cancellationToken)
+    {
+        await _dbContext.CompensationRates
+            .ById(id)
+            .ByUserId(userId)
+            .ByEmploymentId(employmentId)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        return Result.Success();
     }
 }

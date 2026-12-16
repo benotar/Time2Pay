@@ -49,4 +49,19 @@ public class CompensationRateController : BaseController
                 model),
             ToProblem);
     }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult> Update(string employmentId, string id, UpdateCompensationRateModel request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _rateService.UpdateAsync(UserId, employmentId, id, request, cancellationToken);
+        return result.Match(NoContent, ToProblem);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete(string employmentId, string id, CancellationToken cancellationToken)
+    {
+        var result = await _rateService.DeleteAsync(UserId, employmentId, id, cancellationToken);
+        return result.Match(NoContent, ToProblem);
+    }
 }
