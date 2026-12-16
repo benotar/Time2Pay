@@ -9,15 +9,15 @@ public class KeycloakOptions
     [Required]
     public string Authority { get; set; }
 
-    [Required] 
+    [Required]
     public string ClientId { get; set; }
 
-    [Required] 
+    [Required]
     public string Audience { get; set; }
 
-    [Required] 
+    [Required]
     public string Issuer { get; set; }
 
-    [Required] 
+    [Required]
     public string MetadataAddress { get; set; }
 }
