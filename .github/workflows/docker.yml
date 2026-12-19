@@ -1,4 +1,4 @@
-name: Build Docker Image
+name: Build Docker Images
 
 on:
   workflow_dispatch:
@@ -12,18 +12,31 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   build-and-push-image:
     runs-on: ubuntu-latest
-    
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            context: .
+            file: src/Time2Pay.API/Dockerfile
+          - name: webapp
+            context: src/Time2Pay.WebApp
+            file: src/Time2Pay.WebApp/Dockerfile
+
+    env:
+      IMAGE_NAME: ${{ github.repository }}.${{ matrix.name }}
+
     permissions:
       contents: read
       packages: write
       attestations: write
       id-token: write
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -45,8 +58,8 @@ jobs:
         id: push
         uses: docker/build-push-action@v7
         with:
-          context: .
-          file: src/Time2Pay.API/Dockerfile
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
