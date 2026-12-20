@@ -14,6 +14,23 @@ export const useCreateWorkDay = () => {
     });
 }
 
+const useRefreshWorkDays = () => {
+    const queryClient = useQueryClient();
+
+    return () => {
+        void queryClient.invalidateQueries({queryKey: ["get", "/employments/{employmentId}/workdays"]});
+        void queryClient.invalidateQueries({queryKey: ["get", "/employments/{employmentId}/workdays/statistics"]});
+    };
+}
+
+export const useUpdateWorkDay = () => {
+    return $api.useMutation("put", "/employments/{employmentId}/workdays/{id}", {onSuccess: useRefreshWorkDays()});
+}
+
+export const useDeleteWorkDay = () => {
+    return $api.useMutation("delete", "/employments/{employmentId}/workdays/{id}", {onSuccess: useRefreshWorkDays()});
+}
+
 type useGetWorkDaysProps = {
     employmentId: string;
     page: number;

@@ -1,16 +1,19 @@
-import {Button, Group, NumberInput, SegmentedControl, Stack, Textarea} from "@mantine/core";
+import {Group, NumberInput, SegmentedControl, Stack, Textarea} from "@mantine/core";
 import {TimeInput} from "@mantine/dates";
 import {useForm} from "@mantine/form";
 import type {components} from "../api/schema";
-import {DAY_TYPES, type DayType} from "../api/types.ts";
+import {type Deletion, FormActions} from "./FormActions.tsx";
+import {DAY_TYPES, type DayType, type WorkDayModel} from "../api/types.ts";
 
 export type CreateWorkDayModel = components["schemas"]["CreateWorkDayModel"];
 
 type Props = {
     date: string; // "YYYY-MM-DD"
+    workDay?: WorkDayModel;
     onSubmit: (values: CreateWorkDayModel) => void;
     onCancel: () => void;
     loading?: boolean;
+    deletion?: Deletion;
 };
 
 const toMinutes = (time: string) => {
@@ -18,14 +21,15 @@ const toMinutes = (time: string) => {
     return h * 60 + m;
 };
 
-export function WorkDayForm({date, onSubmit, onCancel, loading}: Props) {
+export function WorkDayForm({date, workDay, onSubmit, onCancel, loading, deletion}: Props) {
     const form = useForm({
         initialValues: {
-            dayType: "Work" as DayType,
-            startedAt: "",
-            endedAt: "",
-            breakMinutes: 0 as number | string,
-            comment: "",
+            dayType: (workDay?.dayType ?? "Work") as DayType,
+            // бек віддає "HH:mm:ss", поле часу працює з "HH:mm"
+            startedAt: workDay?.startedAt?.slice(0, 5) ?? "",
+            endedAt: workDay?.endedAt?.slice(0, 5) ?? "",
+            breakMinutes: workDay?.breakMinutes ?? 0,
+            comment: workDay?.comment ?? "",
         },
         // Ті самі правила, що в CreateWorkDayValidator на беку
         validate: {
@@ -65,6 +69,7 @@ export function WorkDayForm({date, onSubmit, onCancel, loading}: Props) {
             <Stack>
                 <SegmentedControl
                     fullWidth
+                    styles={{label: {paddingInline: 4}}}
                     data={Object.entries(DAY_TYPES).map(([value, {label}]) => ({value, label}))}
                     {...form.getInputProps("dayType")}
                 />
@@ -72,7 +77,8 @@ export function WorkDayForm({date, onSubmit, onCancel, loading}: Props) {
                     <>
                         <Group grow align="flex-start">
                             <TimeInput label="Початок" withAsterisk
-                                       data-autofocus {...form.getInputProps("startedAt")}/>
+                                       data-autofocus={workDay ? undefined : true}
+                                       {...form.getInputProps("startedAt")}/>
                             <TimeInput label="Кінець" withAsterisk {...form.getInputProps("endedAt")}/>
                         </Group>
                         <NumberInput label="Перерва, хв" min={0} step={15} allowDecimal={false}
@@ -80,10 +86,7 @@ export function WorkDayForm({date, onSubmit, onCancel, loading}: Props) {
                     </>
                 )}
                 <Textarea label="Коментар" autosize minRows={2} maxLength={500} {...form.getInputProps("comment")}/>
-                <Group justify="flex-end" mt="sm">
-                    <Button variant="default" onClick={onCancel}>Скасувати</Button>
-                    <Button type="submit" loading={loading}>Зберегти</Button>
-                </Group>
+                <FormActions submitLabel="Зберегти" onCancel={onCancel} loading={loading} deletion={deletion}/>
             </Stack>
         </form>
     );

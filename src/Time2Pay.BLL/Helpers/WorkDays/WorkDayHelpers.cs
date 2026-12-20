@@ -66,17 +66,16 @@ public static class WorkDayHelpers
 
     public static void SetSalary(this Currency currency, Dictionary<Currency, decimal> salary, decimal value)
     {
-        // TODO Get the actual currency course
         switch (currency)
         {
             case Currency.Uah:
                 salary[Currency.Uah] = salary.GetValueOrDefault(Currency.Uah) + value;
                 break;
             case Currency.Usd:
-                salary[Currency.Usd] = salary.GetValueOrDefault(Currency.Usd) + value * 45;
+                salary[Currency.Usd] = salary.GetValueOrDefault(Currency.Usd) + value;
                 break;
             case Currency.Eur:
-                salary[Currency.Eur] = salary.GetValueOrDefault(Currency.Eur) + value * 49;
+                salary[Currency.Eur] = salary.GetValueOrDefault(Currency.Eur) + value;
                 break;
             case Currency.None:
             default:

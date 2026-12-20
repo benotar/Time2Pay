@@ -69,9 +69,55 @@ export interface paths {
                 };
             };
         };
-        put?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    employmentId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCompensationRateModel"];
+                    "text/json": components["schemas"]["UpdateCompensationRateModel"];
+                    "application/*+json": components["schemas"]["UpdateCompensationRateModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         post?: never;
-        delete?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    employmentId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -332,9 +378,55 @@ export interface paths {
                 };
             };
         };
-        put?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    employmentId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateWorkDayModel"];
+                    "text/json": components["schemas"]["UpdateWorkDayModel"];
+                    "application/*+json": components["schemas"]["UpdateWorkDayModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         post?: never;
-        delete?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    employmentId: string;
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -490,12 +582,12 @@ export interface components {
             /** Format: date */
             date: string;
             dayType: components["schemas"]["DayType"];
+            /** Format: int32 */
+            breakMinutes: number | string;
             /** Format: time */
             startedAt?: null | string;
             /** Format: time */
             endedAt?: null | string;
-            /** Format: int32 */
-            breakMinutes: number | string;
             comment?: null | string;
         };
         /** @enum {unknown} */
@@ -562,10 +654,29 @@ export interface components {
         RateType: "None" | "Hourly" | "Monthly";
         /** @enum {unknown} */
         SalaryType: "None" | "Expected" | "Actual";
+        UpdateCompensationRateModel: {
+            rateType: components["schemas"]["RateType"];
+            /** Format: double */
+            amount: number | string;
+            currency: components["schemas"]["Currency"];
+            period: components["schemas"]["DateRange"];
+        };
         UpdateEmploymentModel: {
+            period: components["schemas"]["DateRange"];
             name: string;
             description?: null | string;
-            period?: components["schemas"]["DateRange"];
+        };
+        UpdateWorkDayModel: {
+            /** Format: date */
+            date: string;
+            dayType: components["schemas"]["DayType"];
+            /** Format: int32 */
+            breakMinutes: number | string;
+            /** Format: time */
+            startedAt?: null | string;
+            /** Format: time */
+            endedAt?: null | string;
+            comment?: null | string;
         };
         WorkDayModel: {
             id: string;

@@ -15,6 +15,23 @@ export const SALARY_TYPES: Record<SalaryType, { label: string; salaryLabel: stri
     Actual: {label: "Фактична", salaryLabel: "Фактична зарплата"},
 };
 
+export type CompensationRateModel = components["schemas"]["CompensationRateModel"];
+
+export type RateType = Exclude<components["schemas"]["RateType"], "None">;
+
+export type Currency = Exclude<components["schemas"]["Currency"], "None">;
+
+export const RATE_TYPES: Record<RateType, { label: string; amountLabel: string }> = {
+    Hourly: {label: "За годину", amountLabel: "Сума за годину"},
+    Monthly: {label: "За місяць", amountLabel: "Сума за місяць"},
+};
+
+export const CURRENCIES: Record<Currency, string> = {
+    Uah: "Гривня, ₴",
+    Usd: "Долар, $",
+    Eur: "Євро, €",
+};
+
 export const STATISTICS_ERRORS = {
     noRate: "CompensationRate.NotFound",
     noWorkDays: "WorkDayErrors.NotFound",
