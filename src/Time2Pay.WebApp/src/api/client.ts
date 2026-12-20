@@ -57,7 +57,7 @@ const throwOnErrorMiddleware: Middleware = {
 };
 
 const fetchClient = createFetchClient<paths>({
-    baseUrl: "http://localhost:5228",
+    baseUrl: import.meta.env.VITE_API_URL,
 });
 
 fetchClient.use(authMiddleware, throwOnErrorMiddleware);
