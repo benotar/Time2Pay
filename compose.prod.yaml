@@ -2,11 +2,19 @@ services:
   time2pay.api:
     image: ghcr.io/benotar/time2pay.api:main
     container_name: time2pay.api
+    restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: '8080'
       OTEL_EXPORTER_OTLP_ENDPOINT: http://time2pay.aspire-dashboard:18889
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      ConnectionStrings__Database: "Host=time2pay.postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Keycloak__Authority: ${TIME2PAY_AUTHORITY}
+      Keycloak__ClientId: ${TIME2PAY_CLIENTID}
+      Keycloak__Audience: ${TIME2PAY_AUDIENCE}
+      Keycloak__Issuer: ${TIME2PAY_ISSUER}
+      Keycloak__MetadataAddress: ${TIME2PAY_METADATA_ADDRESS}
+      Cors__AllowedOrigins__0: ${TIME2PAY_HOST}
     depends_on:
       time2pay.postgres:
         condition: service_healthy
@@ -14,6 +22,7 @@ services:
   time2pay.webapp:
     image: ghcr.io/benotar/time2pay.webapp:main
     container_name: time2pay.webapp
+    restart: unless-stopped
 
   time2pay.postgres:
     image: postgres:18
@@ -70,6 +79,8 @@ services:
     restart: unless-stopped
     depends_on:
       - time2pay.keycloak
+      - time2pay.api
+      - time2pay.webapp
     ports:
       - '80:80'
       - '443:443'
@@ -78,4 +89,4 @@ services:
       - '/etc/letsencrypt:/etc/letsencrypt:ro'
 
 volumes:
-  postgres_data:  
+  postgres_data:
