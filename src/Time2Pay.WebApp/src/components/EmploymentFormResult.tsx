@@ -1,6 +1,8 @@
-﻿import {Button, Group, Stack, Textarea, TextInput} from "@mantine/core";
-import {DateInput} from "@mantine/dates";
+﻿import {Group, Stack, Textarea, TextInput} from "@mantine/core";
 import {useForm} from "@mantine/form";
+import {DateField} from "./DateField.tsx";
+import {type Deletion, FormActions} from "./FormActions.tsx";
+import type {EmploymentModel} from "../api/types.ts";
 
 // Форма CreateEmploymentModel; дати у форматі "YYYY-MM-DD", як DateOnly на беку
 export type EmploymentFormResult = {
@@ -10,18 +12,20 @@ export type EmploymentFormResult = {
 };
 
 type Props = {
+    employment?: EmploymentModel;
     onSubmit: (values: EmploymentFormResult) => void;
     onCancel: () => void;
     loading?: boolean;
+    deletion?: Deletion;
 };
 
-export function EmploymentForm({onSubmit, onCancel, loading}: Props) {
+export function EmploymentForm({employment, onSubmit, onCancel, loading, deletion}: Props) {
     const form = useForm({
         initialValues: {
-            name: "",
-            description: "",
-            start: null as string | null,
-            end: null as string | null,
+            name: employment?.name ?? "",
+            description: employment?.description ?? "",
+            start: employment?.period.start ?? null,
+            end: employment?.period.end ?? null,
         },
         validate: {
             name: (v) => (v.trim() ? null : "Вкажіть назву"),
@@ -38,22 +42,18 @@ export function EmploymentForm({onSubmit, onCancel, loading}: Props) {
             period: {start: v.start!, end: v.end},
         }))}>
             <Stack>
-                <TextInput label="Назва" placeholder="Наприклад, ТОВ «Ромашка»" withAsterisk data-autofocus
+                <TextInput label="Назва" placeholder="Наприклад, ТОВ «Ромашка»" withAsterisk
+                           data-autofocus={employment ? undefined : true}
                            {...form.getInputProps("name")}/>
                 <Textarea label="Опис" autosize minRows={2} {...form.getInputProps("description")}/>
                 <Group grow align="flex-start">
-                    <DateInput label="Дата початку" withAsterisk valueFormat="DD.MM.YYYY" placeholder="дд.мм.рррр"
-                               {...form.getInputProps("start")}/>
-                    <DateInput label="Дата завершення" description="Порожньо, якщо працюєте зараз"
-                               inputWrapperOrder={["label", "input", "description", "error"]}
-                               valueFormat="DD.MM.YYYY" placeholder="дд.мм.рррр" clearable
+                    <DateField label="Дата початку" withAsterisk {...form.getInputProps("start")}/>
+                    <DateField label="Дата завершення" description="Порожньо, якщо працюєте зараз" clearable
                                minDate={form.values.start ?? undefined}
                                {...form.getInputProps("end")}/>
                 </Group>
-                <Group justify="flex-end" mt="sm">
-                    <Button variant="default" onClick={onCancel}>Скасувати</Button>
-                    <Button type="submit" loading={loading}>Додати</Button>
-                </Group>
+                <FormActions submitLabel={employment ? "Зберегти" : "Додати"} onCancel={onCancel} loading={loading}
+                             deletion={deletion}/>
             </Stack>
         </form>
     );

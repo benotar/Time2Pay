@@ -1,0 +1,6 @@
+/* Safari на iPhone збільшує сторінку, коли шрифт поля менший за 16px */
+@media (pointer: coarse) {
+    .mantine-Input-wrapper {
+        --input-fz: 16px !important;
+    }
+}

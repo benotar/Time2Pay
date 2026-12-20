@@ -16,6 +16,7 @@ import {
     Title
 } from "@mantine/core";
 import {Calendar} from "@mantine/dates";
+import {useDisclosure} from "@mantine/hooks";
 import dayjs from "dayjs";
 import {
     DAY_TYPES,
@@ -26,24 +27,36 @@ import {
     type WorkDayModel,
     type WorkDayStatisticsModel
 } from "../api/types.ts";
+import {RatesPanel} from "./RatesPanel.tsx";
 import {type CreateWorkDayModel, WorkDayForm} from "./WorkDayForm.tsx";
-import {useCreateWorkDay, useGetWorkDays, useGetWorkDayStatistics} from "../hooks/workDays.ts";
+import {
+    useCreateWorkDay,
+    useDeleteWorkDay,
+    useGetWorkDays,
+    useGetWorkDayStatistics,
+    useUpdateWorkDay
+} from "../hooks/workDays.ts";
 import {ApiError} from "../api/client.ts";
 
 type MonthViewProps = {
     employments: EmploymentModel[];
     onAddEmployment: () => void;
+    onEditEmployment: (employment: EmploymentModel) => void;
 };
 
-export function MonthView({employments, onAddEmployment}: MonthViewProps) {
-    const [employmentId, setEmploymentId] = useState(employments[0].id);
+export function MonthView({employments, onAddEmployment, onEditEmployment}: MonthViewProps) {
+    const [selectedId, setSelectedId] = useState(employments[0].id);
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
     const [month, setMonth] = useState(() => dayjs().startOf("month").format("YYYY-MM-DD"));
     const [salaryType, setSalaryType] = useState<SalaryType>("Expected");
+    const [ratesOpened, {open: openRates, close: closeRates}] = useDisclosure(false);
+
+    // Вибране місце роботи могли щойно видалити, тоді показуємо перше
+    const employment = employments.find((e) => e.id === selectedId) ?? employments[0];
+    const employmentId = employment.id;
 
     const from = dayjs(month).startOf("month").format("YYYY-MM-DD");
     const to = dayjs(month).endOf("month").format("YYYY-MM-DD");
-    const closeDay = () => setSelectedDate(null);
 
     const getWorkDaysQuery = useGetWorkDays({
         employmentId,
@@ -56,8 +69,21 @@ export function MonthView({employments, onAddEmployment}: MonthViewProps) {
     const statisticsQuery = useGetWorkDayStatistics({employmentId, from, to, salaryType});
 
     const createWorkDayQuery = useCreateWorkDay();
+    const updateWorkDay = useUpdateWorkDay();
+    const deleteWorkDay = useDeleteWorkDay();
+
+    const closeDay = () => {
+        createWorkDayQuery.reset();
+        updateWorkDay.reset();
+        deleteWorkDay.reset();
+        setSelectedDate(null);
+    }
 
     const workDays: WorkDayModel[] = getWorkDaysQuery?.data?.items ?? [];
+
+    const workDayByDate = new Map(workDays.map((d) => [d.date, d]));
+
+    const selectedWorkDay = selectedDate ? workDayByDate.get(selectedDate) : undefined;
     
     const workDaysLoading = getWorkDaysQuery.isLoading;
     
@@ -77,8 +103,21 @@ export function MonthView({employments, onAddEmployment}: MonthViewProps) {
     
     const daysWithoutRate = statistics?.daysWithoutRate ?? [];
 
-    const handleCreateWorkDay = (values: CreateWorkDayModel) => {
-        console.log(employmentId, values);
+    const handleSubmitWorkDay = (values: CreateWorkDayModel) => {
+        if (selectedWorkDay) {
+            updateWorkDay.mutate({
+                params: {
+                    path: {
+                        employmentId: employmentId,
+                        id: selectedWorkDay.id
+                    }
+                },
+                body: values
+            }, {
+                onSuccess: () => closeDay()
+            });
+            return;
+        }
 
         createWorkDayQuery.mutate({
             params: {
@@ -92,41 +131,66 @@ export function MonthView({employments, onAddEmployment}: MonthViewProps) {
         });
     }
 
-    const creating = createWorkDayQuery.isPending;
-    const createError: unknown = createWorkDayQuery.error;
+    const handleDeleteWorkDay = (id: string) => {
+        deleteWorkDay.mutate({
+            params: {
+                path: {
+                    employmentId: employmentId,
+                    id: id
+                }
+            }
+        }, {
+            onSuccess: () => closeDay()
+        });
+    }
 
-    const workDayByDate = new Map(workDays.map((d) => [d.date, d]));
-    const selectedWorkDay = selectedDate ? workDayByDate.get(selectedDate) : undefined;
-    const employment = employments.find((e) => e.id === employmentId) ?? employments[0];
+    const savingDay = createWorkDayQuery.isPending || updateWorkDay.isPending;
+    const saveDayError: unknown = createWorkDayQuery.error ?? updateWorkDay.error;
+    const deleteDayError: unknown = deleteWorkDay.error;
 
     return (
         <Stack mt="md" gap="lg">
             <Group justify="space-between" align="flex-start">
-                <Stack gap={4} maw={520}>
-                    {employments.length > 1 ? (
-                        <Select
-                            aria-label="Місце роботи"
-                            data={employments.map((e) => ({value: e.id, label: e.name}))}
-                            value={employmentId}
-                            onChange={(v) => v && setEmploymentId(v)}
-                            allowDeselect={false}
-                            w={260}
-                        />
-                    ) : (
-                        <Title order={2}>{employment.name}</Title>
-                    )}
+                <Stack gap={4} maw="min(520px, 100%)">
+                    <Group gap="xs" wrap="nowrap">
+                        {employments.length > 1 ? (
+                            <Select
+                                aria-label="Місце роботи"
+                                data={employments.map((e) => ({value: e.id, label: e.name}))}
+                                value={employmentId}
+                                onChange={(v) => v && setSelectedId(v)}
+                                allowDeselect={false}
+                                w={260}
+                                miw={0}
+                            />
+                        ) : (
+                            <Title order={2}>{employment.name}</Title>
+                        )}
+                        <Button variant="subtle" px="xs" style={{flexShrink: 0}}
+                                onClick={() => onEditEmployment(employment)}>
+                            Змінити
+                        </Button>
+                    </Group>
                     {employment.description && (
                         <Text size="sm" c="dimmed" style={{whiteSpace: "pre-line"}}>
                             {employment.description}
                         </Text>
                     )}
                 </Stack>
-                <Button variant="subtle" onClick={onAddEmployment}>Додати місце роботи</Button>
+                <Group gap="xs">
+                    <Button variant="light" onClick={openRates}>Ставки</Button>
+                    <Button variant="subtle" onClick={onAddEmployment}>Додати місце роботи</Button>
+                </Group>
             </Group>
 
             {noRate && (
                 <Alert color="yellow" variant="outline" title="Немає ставки">
-                    Додайте ставку для цього місця роботи, щоб бачити зарплату за цей місяць.
+                    <Stack gap="sm" align="flex-start">
+                        <Text size="sm">
+                            Додайте ставку для цього місця роботи, щоб бачити зарплату за цей місяць.
+                        </Text>
+                        <Button size="xs" variant="light" color="yellow" onClick={openRates}>Додати ставку</Button>
+                    </Stack>
                 </Alert>
             )}
 
@@ -214,19 +278,34 @@ export function MonthView({employments, onAddEmployment}: MonthViewProps) {
                 </Group>
             </Paper>
 
+            <Modal opened={ratesOpened} onClose={closeRates} title={`Ставки: ${employment.name}`}>
+                <RatesPanel employmentId={employmentId} onClose={closeRates}/>
+            </Modal>
+
             <Modal opened={selectedDate !== null}
                    onClose={closeDay}
                    title={selectedDate ? dayjs(selectedDate).locale("uk").format("D MMMM YYYY, dddd") : ""}
             >
-                {selectedWorkDay ? (
-                    <WorkDayDetails workDay={selectedWorkDay}/>
-                ) : selectedDate ? (
+                {selectedDate ? (
                     <>
-                        {createError ? (
+                        {saveDayError ? (
                             <Alert color="red" mb="md">Не вдалося зберегти. Спробуйте ще раз.</Alert>
+                        ) : deleteDayError ? (
+                            <Alert color="red" mb="md">Не вдалося видалити. Спробуйте ще раз.</Alert>
                         ) : null}
-                        <WorkDayForm date={selectedDate} onSubmit={handleCreateWorkDay} onCancel={closeDay}
-                                     loading={creating}/>
+                        <WorkDayForm
+                            key={selectedWorkDay?.id ?? selectedDate}
+                            date={selectedDate}
+                            workDay={selectedWorkDay}
+                            onSubmit={handleSubmitWorkDay}
+                            onCancel={closeDay}
+                            loading={savingDay}
+                            deletion={selectedWorkDay && {
+                                question: "Видалити запис за цей день?",
+                                onConfirm: () => handleDeleteWorkDay(selectedWorkDay.id),
+                                loading: deleteWorkDay.isPending
+                            }}
+                        />
                     </>
                 ) : null}
             </Modal>
@@ -264,20 +343,4 @@ function formatDates(dates: string[]): string {
         .toSorted()
         .map((date) => dayjs(date).locale("uk").format("D MMMM"))
         .join(", ");
-}
-
-function WorkDayDetails({workDay}: { workDay: WorkDayModel }) {
-    const type = workDay.dayType !== "None" ? DAY_TYPES[workDay.dayType] : null;
-    const hhmm = (t?: string | null) => t?.slice(0, 5);
-
-    return (
-        <Stack gap="xs">
-            {type && <Text fw={600} c={type.color}>{type.label}</Text>}
-            {workDay.startedAt && workDay.endedAt && (
-                <Text>{hhmm(workDay.startedAt)} – {hhmm(workDay.endedAt)}</Text>
-            )}
-            {Number(workDay.breakMinutes) > 0 && <Text c="dimmed">Перерва {workDay.breakMinutes} хв</Text>}
-            {workDay.comment && <Text>{workDay.comment}</Text>}
-        </Stack>
-    );
 }
