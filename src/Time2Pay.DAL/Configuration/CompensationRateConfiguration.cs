@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Time2Pay.DAL.Entities;
 using Time2Pay.Shared;
+using Time2Pay.Shared.Enums;
+using Time2Pay.Shared.Utils;
 
 namespace Time2Pay.DAL.Configuration;
 
@@ -31,13 +33,18 @@ public class CompensationRateConfiguration : IEntityTypeConfiguration<Compensati
 
         builder.HasQueryFilter(rate => !rate.Employment.IsDeleted);
 
+        var currencyProperty = EnumHelpers.GetPropertyName<Currency>();
+        var rateTypeProperty = EnumHelpers.GetPropertyName<RateType>();
+
         builder.ToTable(table =>
         {
-            table.HasCheckConstraint(Constants.CompensationRatesRateTypeIsValidConstraintName,
-                Constants.CompensationRatesRateTypeIsValidConstraint);
+            table.HasCheckConstraint(ConstraintsHelpers
+                    .GetTableColumnValidName(Constants.TableCompensationRates, currencyProperty),
+                ConstraintsHelpers.GetEnumValidSql<Currency>(currencyProperty));
 
-            table.HasCheckConstraint(Constants.CompensationRatesCurrencyIsValidConstraintName,
-                Constants.CompensationRatesCurrencyIsValidConstraint);
+            table.HasCheckConstraint(ConstraintsHelpers
+                    .GetTableColumnValidName(Constants.TableCompensationRates, rateTypeProperty),
+                ConstraintsHelpers.GetEnumValidSql<RateType>(rateTypeProperty));
 
             table.HasCheckConstraint(Constants.CompensationRatesEndDateAfterStartDateConstraintName,
                 Constants.EndDateAfterStartDateConstraint);

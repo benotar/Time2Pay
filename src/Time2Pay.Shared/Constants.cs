@@ -25,34 +25,35 @@ public static class Constants
     #endregion
 
     #region DAL
-
-    // Id
+    
     public const int IdMaxLength = 500;
-
-    // Name
     public const int NameMaxLength = 100;
     public const int NameMinLength = 3;
-
-    // Email
     public const int EmailMaxLength = 300;
-
-    // Description
     public const int DescriptionMaxLength = 500;
-
-    // Comment
     public const int CommentMaxLength = 500;
-
+    
     public const string ApplicationSchema = "time_2_pay";
-
     public const string DatabaseSection = "Database";
-
+    
     public const string WorkDayShiftTime = "(EXTRACT(EPOCH FROM (ended_at - started_at)) / 60)";
     public const string DurationMinutesComputedColumnSql = $"{WorkDayShiftTime}::int - break_minutes";
 
     // Properties
     public const string PropertyStart = "start_date";
     public const string PropertyEnd = "end_date";
+    public const string PropertyCurrency = "currency";
+    public const string PropertyDayType = "day_type";
+    public const string PropertyPaymentMethod = "payment_method";
+    public const string PropertyRateType = "rate_type";
+    public const string PropertySalaryType = "salary_type";
 
+    // Table names
+    public const string TableEmployments = "employments";
+    public const string TableCompensationRates = "compensation_rates";
+    public const string TableWorkDays = "work_days";
+    public const string TablePayments = "payments";
+    
     // Common
 
     // SQL CHECK allows true and NULL, but doesn't false.
@@ -88,16 +89,7 @@ public static class Constants
     public const string BtreeGist = "btree_gist";
 
     // CompensationRates
-    public const string CompensationRatesRateTypeIsValidConstraintName = "ck_compensation_rates_rate_type_is_valid";
-
-    public const string CompensationRatesRateTypeIsValidConstraint =
-        $"rate_type IN ('{nameof(RateType.Hourly)}', '{nameof(RateType.Monthly)}')";
-
-    public const string CompensationRatesCurrencyIsValidConstraintName = "ck_compensation_rates_currency_is_valid";
-
-    public const string CompensationRatesCurrencyIsValidConstraint =
-        $"currency IN ('{nameof(Currency.Uah)}', '{nameof(Currency.Usd)}', '{nameof(Currency.Eur)}')";
-
+    
     public const string CompensationRatesEndDateAfterStartDateConstraintName = "ck_compensation_rates_end_date_after_start_date";
 
     #endregion
