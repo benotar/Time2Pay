@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Time2Pay.DAL.Entities;
 using Time2Pay.Shared;
+using Time2Pay.Shared.Utils;
 
 namespace Time2Pay.DAL;
 
@@ -18,6 +19,6 @@ public sealed class Time2PayDbContext(DbContextOptions<Time2PayDbContext> option
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(Time2PayDbContext).Assembly);
 
-        modelBuilder.HasPostgresExtension(Constants.BtreeGist);
+        modelBuilder.HasPostgresExtension(SqlHelpers.BtreeGist);
     }
 }

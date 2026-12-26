@@ -24,11 +24,11 @@ public class CompensationRateConfiguration : IEntityTypeConfiguration<Compensati
         builder.ComplexProperty(rate => rate.Period, propertyBuilder =>
         {
             propertyBuilder.Property(range => range.Start)
-                .HasColumnName(Constants.PropertyStart)
+                .HasColumnName(Constants.PropertyStartDate)
                 .IsRequired();
 
             propertyBuilder.Property(range => range.End)
-                .HasColumnName(Constants.PropertyEnd);
+                .HasColumnName(Constants.PropertyEndDate);
         });
 
         builder.HasQueryFilter(rate => !rate.Employment.IsDeleted);
@@ -38,16 +38,15 @@ public class CompensationRateConfiguration : IEntityTypeConfiguration<Compensati
 
         builder.ToTable(table =>
         {
-            table.HasCheckConstraint(ConstraintsHelpers
-                    .GetTableColumnValidName(Constants.TableCompensationRates, currencyProperty),
-                ConstraintsHelpers.GetEnumValidSql<Currency>(currencyProperty));
+            table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableCompensationRates, currencyProperty),
+                SqlHelpers.GetEnumValidSql<Currency>(currencyProperty));
 
-            table.HasCheckConstraint(ConstraintsHelpers
-                    .GetTableColumnValidName(Constants.TableCompensationRates, rateTypeProperty),
-                ConstraintsHelpers.GetEnumValidSql<RateType>(rateTypeProperty));
+            table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableCompensationRates, rateTypeProperty),
+                SqlHelpers.GetEnumValidSql<RateType>(rateTypeProperty));
 
-            table.HasCheckConstraint(Constants.CompensationRatesEndDateAfterStartDateConstraintName,
-                Constants.EndDateAfterStartDateConstraint);
+            table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableCompensationRates,
+                    Constants.PropertyPeriodDate),
+                SqlHelpers.GetValidDatePeriodSql(true));
         });
 
         builder.HasOne<Employment>(rate => rate.Employment)

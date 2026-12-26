@@ -9,7 +9,7 @@ using Time2Pay.Shared;
 namespace Time2Pay.API.Controllers;
 
 [Authorize]
-[Route(Constants.WorkDaysRoute)]
+[Route(Constants.RouteWorkDays)]
 public class WorkDayController : BaseController
 {
     private readonly IWorkDayService _workDayService;

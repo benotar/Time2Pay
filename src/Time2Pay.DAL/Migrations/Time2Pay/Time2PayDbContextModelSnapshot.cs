@@ -83,7 +83,7 @@ namespace Time2Pay.DAL.Migrations.Time2Pay
                         {
                             t.HasCheckConstraint("ck_compensation_rates_currency_is_valid", "currency IN ('Uah', 'Usd', 'Eur')");
 
-                            t.HasCheckConstraint("ck_compensation_rates_end_date_after_start_date", "end_date IS NULL OR end_date >= start_date");
+                            t.HasCheckConstraint("ck_compensation_rates_period_date_is_valid", "end_date IS NULL OR end_date > start_date");
 
                             t.HasCheckConstraint("ck_compensation_rates_rate_type_is_valid", "rate_type IN ('Hourly', 'Monthly')");
                         });
@@ -150,7 +150,7 @@ namespace Time2Pay.DAL.Migrations.Time2Pay
 
                     b.ToTable("employments", "time_2_pay", t =>
                         {
-                            t.HasCheckConstraint("ck_employments_end_date_after_start_date", "end_date IS NULL OR end_date >= start_date");
+                            t.HasCheckConstraint("ck_employments_period_date_is_valid", "end_date IS NULL OR end_date > start_date");
                         });
                 });
 
@@ -215,15 +215,15 @@ namespace Time2Pay.DAL.Migrations.Time2Pay
 
                     b.ToTable("work_days", "time_2_pay", t =>
                         {
-                            t.HasCheckConstraint("ck_work_days_break_minutes_non_negative", "break_minutes >= 0");
+                            t.HasCheckConstraint("ck_work_days_break_minutes_is_valid", "break_minutes >= 0");
 
-                            t.HasCheckConstraint("ck_work_days_break_within_shift", "break_minutes <= (EXTRACT(EPOCH FROM (ended_at - started_at)) / 60)");
+                            t.HasCheckConstraint("ck_work_days_break_within_shift_is_valid", "break_minutes <= (EXTRACT(EPOCH FROM (ended_at - started_at)) / 60)");
 
                             t.HasCheckConstraint("ck_work_days_day_type_is_valid", "day_type IN ('Work', 'Vacation', 'SickLeave', 'DayOff')");
 
-                            t.HasCheckConstraint("ck_work_days_ended_after_started", "ended_at > started_at");
+                            t.HasCheckConstraint("ck_work_days_period_time_is_valid", "ended_at > started_at");
 
-                            t.HasCheckConstraint("ck_work_days_times_match_day_type", "(day_type = 'Work' AND started_at IS NOT NULL AND ended_at IS NOT NULL) \r\nOR (day_type <> 'Work' AND started_at IS NULL AND ended_at IS NULL)");
+                            t.HasCheckConstraint("ck_work_days_times_match_day_type_is_valid", "(day_type = 'Work' AND started_at IS NOT NULL AND ended_at IS NOT NULL) \r\nOR (day_type <> 'Work' AND started_at IS NULL AND ended_at IS NULL)");
                         });
                 });
 

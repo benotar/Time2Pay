@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Time2Pay.DAL.Entities;
 using Time2Pay.Shared;
+using Time2Pay.Shared.Utils;
 
 namespace Time2Pay.DAL.Configuration;
 
@@ -9,30 +10,31 @@ public class EmploymentConfiguration : IEntityTypeConfiguration<Employment>
 {
     public void Configure(EntityTypeBuilder<Employment> builder)
     {
-        builder.HasKey(emp => emp.Id);
+        builder.HasKey(employment => employment.Id);
 
-        builder.Property(emp => emp.Id).HasMaxLength(Constants.IdMaxLength);
+        builder.Property(employment => employment.Id).HasMaxLength(Constants.IdMaxLength);
 
-        builder.Property(emp => emp.Name).HasMaxLength(Constants.NameMaxLength);
+        builder.Property(employment => employment.Name).HasMaxLength(Constants.NameMaxLength);
 
-        builder.Property(emp => emp.Description).HasMaxLength(Constants.DescriptionMaxLength);
+        builder.Property(employment => employment.Description).HasMaxLength(Constants.DescriptionMaxLength);
 
-        builder.ComplexProperty(emp => emp.Period, propertyBuilder =>
+        builder.ComplexProperty(employment => employment.Period, propertyBuilder =>
         {
-            propertyBuilder.Property(emp => emp.Start)
-                .HasColumnName(Constants.PropertyStart)
+            propertyBuilder.Property(employment => employment.Start)
+                .HasColumnName(Constants.PropertyStartDate)
                 .IsRequired();
 
-            propertyBuilder.Property(emp => emp.End)
-                .HasColumnName(Constants.PropertyEnd);
+            propertyBuilder.Property(employment => employment.End)
+                .HasColumnName(Constants.PropertyEndDate);
         });
 
-        builder.HasQueryFilter(emp => !emp.IsDeleted);
+        builder.HasQueryFilter(employment => !employment.IsDeleted);
 
-        builder.HasIndex(emp => emp.IsDeleted)
-            .HasFilter("is_deleted = false");
+        builder.HasIndex(employment => employment.IsDeleted)
+            .HasFilter(SqlHelpers.SoftDeleteFilter);
 
-        builder.ToTable(table => table.HasCheckConstraint(Constants.EmploymentsEndDateAfterStartDateConstraintName,
-            Constants.EndDateAfterStartDateConstraint));
+        builder.ToTable(table => table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableEmployments,
+                Constants.PropertyPeriodDate),
+            SqlHelpers.GetValidDatePeriodSql(true)));
     }
 }

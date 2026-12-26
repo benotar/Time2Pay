@@ -9,7 +9,7 @@ using Time2Pay.Shared;
 namespace Time2Pay.API.Controllers;
 
 [Authorize]
-[Route(Constants.EmploymentsRoute)]
+[Route(Constants.RouteEmployments)]
 public sealed class EmploymentsController : BaseController
 {
     private readonly IEmploymentService _employmentService;

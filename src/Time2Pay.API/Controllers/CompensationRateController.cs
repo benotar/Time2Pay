@@ -9,7 +9,7 @@ using Time2Pay.Shared;
 namespace Time2Pay.API.Controllers;
 
 [Authorize]
-[Route(Constants.CompensationRatesRoute)]
+[Route(Constants.RouteCompensationRates)]
 public class CompensationRateController : BaseController
 {
     private readonly ICompensationRateService _rateService;

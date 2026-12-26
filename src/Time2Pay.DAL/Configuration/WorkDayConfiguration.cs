@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Time2Pay.DAL.Entities;
 using Time2Pay.Shared;
+using Time2Pay.Shared.Enums;
+using Time2Pay.Shared.Utils;
 
 namespace Time2Pay.DAL.Configuration;
 
@@ -16,7 +18,7 @@ public class WorkDayConfiguration : IEntityTypeConfiguration<WorkDay>
         builder.Property(day => day.Comment).HasMaxLength(Constants.CommentMaxLength);
 
         builder.Property(day => day.DurationMinutes)
-            .HasComputedColumnSql(Constants.DurationMinutesComputedColumnSql, true);
+            .HasComputedColumnSql(SqlHelpers.DurationMinutesSql, true);
 
         builder.HasIndex(day => new { day.EmploymentId, day.Date })
             .IsUnique();
@@ -25,22 +27,24 @@ public class WorkDayConfiguration : IEntityTypeConfiguration<WorkDay>
 
         builder.HasQueryFilter(day => !day.Employment.IsDeleted);
 
+        var dayTypeProperty = EnumHelpers.GetPropertyName<DayType>();
+
         builder.ToTable(table =>
         {
-            table.HasCheckConstraint(Constants.WorkDaysDayTypeIsValidConstraintName,
-                Constants.WorkDaysDayTypeIsValidConstraint);
+            table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableWorkDays, dayTypeProperty),
+                SqlHelpers.GetEnumValidSql<DayType>(dayTypeProperty));
 
-            table.HasCheckConstraint(Constants.WorkDaysBreakMinutesConstraintName,
-                Constants.WorkDaysBreakMinutesConstraint);
+            table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableWorkDays, Constants.PropertyBreakMinutes),
+                SqlHelpers.BreakMinutesValid);
 
-            table.HasCheckConstraint(Constants.WorkDaysTimesMatchDayTypeConstraintName,
-                Constants.WorkDaysTimesMatchDayTypeConstraint);
+            table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableWorkDays, SqlHelpers.TimesMatchDayType),
+                SqlHelpers.WorkDaysTimesMatchDayTypeConstraint);
 
-            table.HasCheckConstraint(Constants.WorkDaysEndedAfterStartedConstraintName,
-                Constants.WorkDaysEndedAfterStartedConstraint);
+            table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableWorkDays, Constants.PropertyPeriodTime),
+                SqlHelpers.GetValidTimePeriodSql());
 
-            table.HasCheckConstraint(Constants.WorkDaysBreakWithinShiftConstraintName,
-                Constants.WorkDaysBreakWithinShiftConstraint);
+            table.HasCheckConstraint(SqlHelpers.GetTableColumnValid(Constants.TableWorkDays, SqlHelpers.WorkDaysBreakWithinShift),
+                SqlHelpers.WorkDaysBreakWithinShiftConstraint);
         });
 
         builder.HasOne<Employment>(day => day.Employment)
