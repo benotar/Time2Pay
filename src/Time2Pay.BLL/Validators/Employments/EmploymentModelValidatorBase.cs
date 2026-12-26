@@ -11,19 +11,15 @@ public abstract class EmploymentModelValidatorBase<TModel> : AbstractValidator<T
     {
         RuleFor(model => model.Name)
             .NotEmpty()
-            .MinimumLength(Constants.NameMinLength)
-            .MaximumLength(Constants.NameMaxLength);
+            .WithMessage(Constants.NameRequiredMessage)
+            .Length(Constants.NameMinLength, Constants.NameMaxLength)
+            .WithMessage(Constants.NameLengthMessage);
 
         RuleFor(model => model.Description)
-            .MaximumLength(Constants.DescriptionMaxLength);
+            .MaximumLength(Constants.DescriptionMaxLength)
+            .WithMessage(Constants.DescriptionMaxLengthMessage);
 
         RuleFor(model => model.Period)
-            .NotEmpty();
-
-        RuleFor(model => model.Period.Start)
-            .NotEmpty();
-
-        RuleFor(model => model.Period.End)
-            .GreaterThanOrEqualTo(model => model.Period.Start);
+            .ValidPeriod();
     }
 }

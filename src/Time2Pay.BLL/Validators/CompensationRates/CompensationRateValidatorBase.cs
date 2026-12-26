@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Time2Pay.DTO.CompensationRates;
+using Time2Pay.Shared;
 
 namespace Time2Pay.BLL.Validators.CompensationRates;
 
@@ -9,26 +10,27 @@ public abstract class CompensationRateValidatorBase<TModel> : AbstractValidator<
     protected CompensationRateValidatorBase()
     {
         RuleFor(model => model.Amount)
+            .Cascade(CascadeMode.Stop)
             .GreaterThan(0)
-            .PrecisionScale(12, 2, true);
+            .WithMessage(Constants.AmountPositiveMessage)
+            .LessThanOrEqualTo(10_000_000)
+            .WithMessage(Constants.AmountMaxMessage)
+            .PrecisionScale(12, 2, true)
+            .WithMessage(Constants.AmountScaleMessage);
 
         RuleFor(model => model.RateType)
             .IsInEnum()
+            .WithMessage(Constants.RateTypeUnknownMessage)
             .NotEmpty()
-            .WithMessage("RateType is required");
+            .WithMessage(Constants.RateTypeRequiredMessage);
 
         RuleFor(model => model.Currency)
             .IsInEnum()
+            .WithMessage(Constants.CurrencyUnknownMessage)
             .NotEmpty()
-            .WithMessage("Currency is required");
+            .WithMessage(Constants.CurrencyRequiredMessage);
 
         RuleFor(model => model.Period)
-            .NotEmpty();
-
-        RuleFor(model => model.Period.Start)
-            .NotEmpty();
-
-        RuleFor(model => model.Period.End)
-            .GreaterThanOrEqualTo(model => model.Period.Start);
+            .ValidPeriod();
     }
 }

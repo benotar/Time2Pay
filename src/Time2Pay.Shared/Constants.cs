@@ -9,15 +9,42 @@ public static class Constants
 
     // Messages
     public const string RequiredMessage = "The value is required";
-    public const string IdPrefixMessage = "The Id must start with respective prefix";
-    public const string NotNullMessage = "The value must not be null";
     public const string NotContainsSecondsMessage = "The value must not contain seconds";
+
+    // {Placeholders} are filled in by FluentValidation
+    public const string NameRequiredMessage = "Name is required";
+    public const string NameLengthMessage = "Name must be between {MinLength} and {MaxLength} characters";
+    public const string DescriptionMaxLengthMessage = "Description must not exceed {MaxLength} characters";
+    public const string CommentMaxLengthMessage = "Comment must not exceed {MaxLength} characters";
+
+    public const string PeriodRequiredMessage = "Period is required";
+    public const string StartDateMinMessage = "Start date must be {ComparisonValue:yyyy-MM-dd} or later";
+    public const string EndDateAfterStartDateMessage = "End date must be after start date";
+    public const string EndDateMaxMessage = "End date must be within 2 years from today";
+
+    public const string AmountPositiveMessage = "Amount must be greater than 0";
+    public const string AmountMaxMessage = "Amount must not exceed {ComparisonValue:N0}";
+    public const string AmountScaleMessage = "Amount must have at most {ExpectedScale} decimal places";
+    public const string RateTypeUnknownMessage = "Unknown rate type";
+    public const string RateTypeRequiredMessage = "Rate type is required";
+    public const string CurrencyUnknownMessage = "Unknown currency";
+    public const string CurrencyRequiredMessage = "Currency is required";
+
+    public const string DayTypeUnknownMessage = "Unknown day type";
+    public const string DayTypeRequiredMessage = "Day type is required";
+    public const string StartTimeRequiredMessage = "Start time is required";
+    public const string StartTimeNotAllowedMessage = "Start time is only allowed for work days";
+    public const string EndTimeRequiredMessage = "End time is required";
+    public const string EndTimeNotAllowedMessage = "End time is only allowed for work days";
+    public const string EndTimeAfterStartTimeMessage = "End time must be after start time";
+    public const string BreakNotNegativeMessage = "Break must not be negative";
+    public const string BreakWithinShiftMessage = "Break cannot be longer than the tracked period";
+    public const string BreakNotAllowedMessage = "Break cannot be specified when dayType is not 'Work'";
 
     // Validation
     public const int IdMaxLength = 500;
     public const int NameMaxLength = 100;
     public const int NameMinLength = 3;
-    public const int EmailMaxLength = 300;
     public const int DescriptionMaxLength = 500;
     public const int CommentMaxLength = 500;
     public const int MinPageSize = 1;

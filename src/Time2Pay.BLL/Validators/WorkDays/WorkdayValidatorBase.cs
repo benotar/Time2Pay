@@ -16,46 +16,50 @@ public abstract class WorkdayValidatorBase<TModel> : AbstractValidator<TModel>
 
         // FluentValidation’s length validators treat null as valid and skip the check
         RuleFor(model => model.Comment)
-            .MaximumLength(Constants.CommentMaxLength);
+            .MaximumLength(Constants.CommentMaxLength)
+            .WithMessage(Constants.CommentMaxLengthMessage);
 
         RuleFor(model => model.DayType)
             .IsInEnum()
+            .WithMessage(Constants.DayTypeUnknownMessage)
             .NotEmpty()
-            .WithMessage("DayType is required");
+            .WithMessage(Constants.DayTypeRequiredMessage);
 
         When(model => model.DayType == DayType.Work, () =>
             {
                 RuleFor(model => model.StartedAt)
                     .NotNull()
-                    .WithMessage(Constants.NotNullMessage);
+                    .WithMessage(Constants.StartTimeRequiredMessage)
+                    .TimeOnlyWithoutSeconds();
 
                 RuleFor(model => model.EndedAt)
                     .NotNull()
-                    .WithMessage(Constants.NotNullMessage);
-
-                RuleFor(model => model.StartedAt)
-                    .TimeOnlyWithoutSeconds();
-
-                RuleFor(model => model.EndedAt)
-                    .TimeOnlyWithoutSeconds();
-
-                RuleFor(model => model.EndedAt)
+                    .WithMessage(Constants.EndTimeRequiredMessage)
+                    .TimeOnlyWithoutSeconds()
                     .Must((model, endedAt) => endedAt!.Value.ToTimeSpan() - model.StartedAt!.Value.ToTimeSpan() > TimeSpan.Zero)
-                    .When(model => model.StartedAt is not null && model.EndedAt is not null)
-                    .WithMessage("EndedAt must be at least 1 minute after StartedAt");
+                    .When(model => model.StartedAt is not null && model.EndedAt is not null, ApplyConditionTo.CurrentValidator)
+                    .WithMessage(Constants.EndTimeAfterStartTimeMessage);
 
                 RuleFor(model => model.BreakMinutes)
+                    .GreaterThanOrEqualTo(0)
+                    .WithMessage(Constants.BreakNotNegativeMessage)
                     .Must((model, breakMinutes) => breakMinutes <= (model.EndedAt!.Value - model.StartedAt!.Value).TotalMinutes)
-                    .When(model => model.StartedAt is not null && model.EndedAt is not null)
-                    .WithMessage("Break cannot be longer than the tracked period");
+                    .When(model => model.StartedAt is not null && model.EndedAt is not null, ApplyConditionTo.CurrentValidator)
+                    .WithMessage(Constants.BreakWithinShiftMessage);
             })
             .Otherwise(() =>
             {
-                RuleFor(model => model.StartedAt).Null();
-                RuleFor(model => model.EndedAt).Null();
+                RuleFor(model => model.StartedAt)
+                    .Null()
+                    .WithMessage(Constants.StartTimeNotAllowedMessage);
+
+                RuleFor(model => model.EndedAt)
+                    .Null()
+                    .WithMessage(Constants.EndTimeNotAllowedMessage);
+
                 RuleFor(model => model.BreakMinutes)
                     .Equal(0)
-                    .WithMessage("Break cannot be specified when dayType is not 'Work'");
+                    .WithMessage(Constants.BreakNotAllowedMessage);
             });
     }
 }

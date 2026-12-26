@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Time2Pay.DTO.Common;
 using Time2Pay.Shared;
+using Time2Pay.Shared.ValueObjects;
 
 namespace Time2Pay.BLL;
 
@@ -34,5 +35,24 @@ public static class Extensions
     {
         return ruleBuilder.Must(time => time is null || time.Value.Ticks % TimeSpan.TicksPerMinute == 0)
             .WithMessage(Constants.NotContainsSecondsMessage);
+    }
+
+    public static IRuleBuilderOptions<TDate, DateRange> ValidPeriod<TDate>(this IRuleBuilder<TDate, DateRange> ruleBuilder)
+    {
+        return ruleBuilder
+            .NotEmpty()
+            .WithMessage(Constants.PeriodRequiredMessage)
+            .ChildRules(period =>
+            {
+                period.RuleFor(range => range.Start)
+                    .GreaterThanOrEqualTo(new DateOnly(1970, 1, 1))
+                    .WithMessage(Constants.StartDateMinMessage);
+
+                period.RuleFor(range => range.End)
+                    .GreaterThan(range => range.Start)
+                    .WithMessage(Constants.EndDateAfterStartDateMessage)
+                    .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.Today).AddYears(2))
+                    .WithMessage(Constants.EndDateMaxMessage);
+            });
     }
 }
