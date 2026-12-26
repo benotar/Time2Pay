@@ -1,14 +1,9 @@
-﻿using System.Runtime.Serialization;
-
-namespace Time2Pay.Shared.Enums;
+﻿namespace Time2Pay.Shared.Enums;
 
 public enum Currency
 {
     None = 0,
-
-    [EnumMember(Value = "UAH")] Uah = 1,
-
-    [EnumMember(Value = "USD")] Usd = 2,
-
-    [EnumMember(Value = "EUR")] Eur = 3
+    Uah = 1,
+    Usd = 2,
+    Eur = 3
 }

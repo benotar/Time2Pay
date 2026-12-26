@@ -12,6 +12,7 @@ public sealed class Employment : AuditEntity, IPrefix, ISoftDelete
     // Nav props
     public ICollection<WorkDay> WorkDays { get; set; } = [];
     public ICollection<CompensationRate> CompensationRates { get; set; } = [];
+    public ICollection<Payment> Payments { get; set; } = [];
 
     public static string Prefix => "emp_";
     public bool IsDeleted { get; set; }

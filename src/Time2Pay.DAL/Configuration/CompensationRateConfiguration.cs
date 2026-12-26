@@ -33,7 +33,7 @@ public class CompensationRateConfiguration : IEntityTypeConfiguration<Compensati
 
         builder.HasQueryFilter(rate => !rate.Employment.IsDeleted);
 
-        var currencyProperty = EnumHelpers.GetPropertyName<Currency>();
+        var currencyProperty = EnumHelpers.GetCurrencyProperty();
         var rateTypeProperty = EnumHelpers.GetPropertyName<RateType>();
 
         builder.ToTable(table =>
@@ -50,7 +50,7 @@ public class CompensationRateConfiguration : IEntityTypeConfiguration<Compensati
         });
 
         builder.HasOne<Employment>(rate => rate.Employment)
-            .WithMany(emp => emp.CompensationRates)
+            .WithMany(employment => employment.CompensationRates)
             .HasForeignKey(rate => rate.EmploymentId)
             .OnDelete(DeleteBehavior.Restrict);
     }

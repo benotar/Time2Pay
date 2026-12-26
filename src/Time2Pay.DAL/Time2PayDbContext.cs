@@ -8,10 +8,9 @@ namespace Time2Pay.DAL;
 public sealed class Time2PayDbContext(DbContextOptions<Time2PayDbContext> options) : DbContext(options)
 {
     public DbSet<Employment> Employments { get; set; }
-
     public DbSet<WorkDay> WorkDays { get; set; }
-
     public DbSet<CompensationRate> CompensationRates { get; set; }
+    public DbSet<Payment> Payments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

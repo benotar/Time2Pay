@@ -2,9 +2,13 @@
 
 namespace Time2Pay.Shared.Utils;
 
-// TODO It's not finished yet
 public static class EnumHelpers
 {
+    public static string GetCurrencyProperty()
+    {
+        return GetPropertyName<Currency>();
+    }
+
     public static TEnum[] GetValuesExceptDefault<TEnum>() where TEnum : struct, Enum
     {
         return
