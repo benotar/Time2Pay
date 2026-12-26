@@ -16,6 +16,7 @@ public static class DependencyInjection
             services.AddScoped<IEmploymentService, EmploymentService>();
             services.AddScoped<IWorkDayService, WorkDayService>();
             services.AddScoped<ICompensationRateService, CompensationRateService>();
+            services.AddScoped<IPaymentService, PaymentService>();
 
             return services;
         }

@@ -9,7 +9,7 @@ namespace Time2Pay.BLL.Helpers.CompensationRates;
 
 public static class CompensationRateHelpers
 {
-    private static readonly Expression<Func<CompensationRate, CompensationRateModel>> Expression = entity =>
+    private static readonly Expression<Func<CompensationRate, CompensationRateModel>> CompensationRateExpression = entity =>
         new CompensationRateModel
         {
             Id = entity.Id,
@@ -22,11 +22,12 @@ public static class CompensationRateHelpers
             LastModifiedAtUtc = entity.LastModifiedAtUtc
         };
 
-    private static readonly Func<CompensationRate, CompensationRateModel> Func = Expression.Compile();
+    private static readonly Func<CompensationRate, CompensationRateModel> CompensationRateFunc =
+        CompensationRateExpression.Compile();
 
     public static Expression<Func<CompensationRate, CompensationRateModel>> ProjectToModel()
     {
-        return Expression;
+        return CompensationRateExpression;
     }
 
     public static Action<UpdateSettersBuilder<CompensationRate>> ProjectToSetters(UpdateCompensationRateModel model,
@@ -42,7 +43,7 @@ public static class CompensationRateHelpers
 
     public static CompensationRateModel ToModel(this CompensationRate entity)
     {
-        return Func(entity);
+        return CompensationRateFunc(entity);
     }
 
     public static CompensationRate ToEntity(this CreateCompensationRateModel model, string employmentId)

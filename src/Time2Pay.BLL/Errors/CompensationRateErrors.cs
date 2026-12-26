@@ -3,6 +3,7 @@ using Time2Pay.DAL.Entities;
 
 namespace Time2Pay.BLL.Errors;
 
+// TODO Move to CompensationRateHelpers
 public static class CompensationRateErrors
 {
     public static Error NotFound(string id)

@@ -10,7 +10,7 @@ namespace Time2Pay.BLL.Helpers.WorkDays;
 
 public static class WorkDayHelpers
 {
-    private static readonly Expression<Func<WorkDay, WorkDayModel>> Expression = entity => new WorkDayModel
+    private static readonly Expression<Func<WorkDay, WorkDayModel>> WorkDayExpression = entity => new WorkDayModel
     {
         Id = entity.Id,
         EmploymentId = entity.EmploymentId,
@@ -25,11 +25,11 @@ public static class WorkDayHelpers
         LastModifiedAtUtc = entity.LastModifiedAtUtc
     };
 
-    private static readonly Func<WorkDay, WorkDayModel> Func = Expression.Compile();
+    private static readonly Func<WorkDay, WorkDayModel> WorkDayFunc = WorkDayExpression.Compile();
 
     public static Expression<Func<WorkDay, WorkDayModel>> ProjectToModel()
     {
-        return Expression;
+        return WorkDayExpression;
     }
 
     public static Action<UpdateSettersBuilder<WorkDay>> ProjectToSetters(UpdateWorkDayModel model,
@@ -46,7 +46,7 @@ public static class WorkDayHelpers
 
     public static WorkDayModel ToModel(this WorkDay entity)
     {
-        return Func(entity);
+        return WorkDayFunc(entity);
     }
 
     public static WorkDay ToEntity(this CreateWorkDayModel model, string employmentId)

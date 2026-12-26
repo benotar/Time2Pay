@@ -3,6 +3,7 @@ using Time2Pay.DAL.Entities;
 
 namespace Time2Pay.BLL.Errors;
 
+// TODO Move to EmploymentHelpers
 public static class EmploymentErrors
 {
     public static Error NotFound(string id)

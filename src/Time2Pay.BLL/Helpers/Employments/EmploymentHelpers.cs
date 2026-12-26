@@ -9,7 +9,7 @@ namespace Time2Pay.BLL.Helpers.Employments;
 
 public static class EmploymentHelpers
 {
-    private static readonly Expression<Func<Employment, EmploymentModel>> Expression = employment => new EmploymentModel
+    private static readonly Expression<Func<Employment, EmploymentModel>> EmploymentExpression = employment => new EmploymentModel
     {
         Id = employment.Id,
         UserId = employment.UserId,
@@ -27,11 +27,11 @@ public static class EmploymentHelpers
             Value = value
         };
 
-    private static readonly Func<Employment, EmploymentModel> Func = Expression.Compile();
+    private static readonly Func<Employment, EmploymentModel> EmploymentFunc = EmploymentExpression.Compile();
 
     public static Expression<Func<Employment, EmploymentModel>> ProjectToModel()
     {
-        return Expression;
+        return EmploymentExpression;
     }
 
     public static Expression<Func<Employment, EmploymentValueCheck>> ProjectToCheckValue(Expression<Func<Employment, bool>> check)
@@ -42,7 +42,7 @@ public static class EmploymentHelpers
 
         var body = ReplacingExpressionVisitor.Replace(CheckExpression.Parameters[1], value, CheckExpression.Body);
 
-        return System.Linq.Expressions.Expression.Lambda<Func<Employment, EmploymentValueCheck>>(body, parameter);
+        return Expression.Lambda<Func<Employment, EmploymentValueCheck>>(body, parameter);
     }
 
     public static Action<UpdateSettersBuilder<Employment>> ProjectToUpdate(UpdateEmploymentModel model,
@@ -62,7 +62,7 @@ public static class EmploymentHelpers
 
     public static EmploymentModel ToModel(this Employment entity)
     {
-        return Func(entity);
+        return EmploymentFunc(entity);
     }
 
     public static Employment ToEntity(this CreateEmploymentModel model, string userId)

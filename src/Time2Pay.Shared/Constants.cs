@@ -6,6 +6,7 @@ public static class Constants
     public const string RouteEmployments = "employments";
     public const string RouteWorkDays = "employments/{employmentId}/workdays";
     public const string RouteCompensationRates = "employments/{employmentId}/rates";
+    public const string RoutePayments = "employments/{employmentId}/payments";
 
     // Messages
     public const string RequiredMessage = "The value is required";
@@ -27,6 +28,8 @@ public static class Constants
     public const string AmountScaleMessage = "Amount must have at most {ExpectedScale} decimal places";
     public const string RateTypeUnknownMessage = "Unknown rate type";
     public const string RateTypeRequiredMessage = "Rate type is required";
+    public const string PaymentMethodUnknownMessage = "Unknown payment method";
+    public const string PaymentMethodRequiredMessage = "Payment method is required";
     public const string CurrencyUnknownMessage = "Unknown currency";
     public const string CurrencyRequiredMessage = "Currency is required";
 

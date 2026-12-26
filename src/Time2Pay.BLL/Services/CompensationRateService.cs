@@ -77,7 +77,7 @@ public class CompensationRateService : ICompensationRateService
         var employmentCheck = await _dbContext.Employments
             .AsNoTracking()
             .ById(employmentId)
-            .Select(EmploymentHelpers.ProjectToCheckValue(emp => emp.CompensationRates.Any(rate =>
+            .Select(EmploymentHelpers.ProjectToCheckValue(employment => employment.CompensationRates.Any(rate =>
                 rate.Period.Start <= newEnd && model.Period.Start <= (rate.Period.End ?? DateOnly.MaxValue))))
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -114,6 +114,8 @@ public class CompensationRateService : ICompensationRateService
         {
             return Result.Failure(ValidationViolation.FromResult(validationResult));
         }
+
+        // TODO Add validation, checks like create method does
 
         await _dbContext.CompensationRates
             .ById(id)

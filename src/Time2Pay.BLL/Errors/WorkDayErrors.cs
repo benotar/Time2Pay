@@ -3,6 +3,7 @@ using Time2Pay.DAL.Entities;
 
 namespace Time2Pay.BLL.Errors;
 
+// TODO Move to WorkdayHelpers
 public static class WorkDayErrors
 {
     public static Error NotFound(string id)

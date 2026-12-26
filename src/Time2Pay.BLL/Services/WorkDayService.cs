@@ -79,7 +79,7 @@ public class WorkDayService : IWorkDayService
             .AsNoTracking()
             .ById(employmentId)
             .ByUserId(userId)
-            .Select(EmploymentHelpers.ProjectToCheckValue(emp => emp.WorkDays.Any(wd => wd.Date == model.Date)))
+            .Select(EmploymentHelpers.ProjectToCheckValue(emp => emp.WorkDays.Any(day => day.Date == model.Date)))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (employment is null)
@@ -116,6 +116,8 @@ public class WorkDayService : IWorkDayService
             return Result.Failure(ValidationViolation.FromResult(validationResult));
         }
 
+        // TODO Add validation, checks like create method does
+        
         await _dbContext.WorkDays
             .ById(id)
             .ByUserId(userId)
