@@ -4,7 +4,6 @@ using Time2Pay.Shared;
 
 namespace Time2Pay.BLL.Validators.Payments;
 
-// TODO TEST IT ALL
 public abstract class PaymentValidatorBase<TModel> : AbstractValidator<TModel>
     where TModel : IPaymentModel
 {
@@ -33,8 +32,5 @@ public abstract class PaymentValidatorBase<TModel> : AbstractValidator<TModel>
 
         RuleFor(payment => payment.Period)
             .ValidPeriod();
-
-        RuleFor(model => model.PaidDate)
-            .GreaterThan(model => model.Period.End);
     }
 }

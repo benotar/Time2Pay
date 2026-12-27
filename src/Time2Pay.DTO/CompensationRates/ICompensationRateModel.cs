@@ -8,5 +8,5 @@ public interface ICompensationRateModel
     RateType RateType { get; }
     decimal Amount { get; }
     Currency Currency { get; }
-    DateRange Period { get; }
+    OpenDateRange Period { get; }
 }

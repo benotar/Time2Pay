@@ -9,7 +9,7 @@ public sealed class CompensationRate : AuditEntity, IEmploymentScoped, IPrefix
     public RateType RateType { get; set; }
     public decimal Amount { get; set; }
     public Currency Currency { get; set; }
-    public DateRange Period { get; set; }
+    public OpenDateRange Period { get; set; }
 
     // Nav props
     public Employment Employment { get; set; }

@@ -10,7 +10,7 @@ public sealed record CompensationRateModel
     public required RateType RateType { get; init; }
     public required decimal Amount { get; init; }
     public required Currency Currency { get; init; }
-    public required DateRange Period { get; init; }
+    public required OpenDateRange Period { get; init; }
     public required DateTimeOffset CreatedAtUtc { get; init; }
-    public DateTimeOffset? LastModifiedAtUtc { get; init; }
+    public required DateTimeOffset? LastModifiedAtUtc { get; init; }
 }

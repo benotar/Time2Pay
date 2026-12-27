@@ -1,13 +1,6 @@
 ﻿namespace Time2Pay.Shared.ValueObjects;
 
-public sealed record DateRange
+public sealed record DateRange(DateOnly Start, DateOnly End) : IDateRange
 {
-    public DateRange(DateOnly start, DateOnly? end)
-    {
-        Start = start;
-        End = end;
-    }
-
-    public DateOnly Start { get; }
-    public DateOnly? End { get; }
+    DateOnly? IDateRange.End => End;
 }

@@ -10,4 +10,5 @@ public interface IPaymentModel
     PaymentMethod PaymentMethod { get; }
     DateOnly PaidDate { get; }
     DateRange Period { get; }
+    string? Comment { get; }
 }

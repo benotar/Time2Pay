@@ -11,7 +11,7 @@ namespace Time2Pay.BLL.Helpers.Payments;
 
 public static class PaymentHelpers
 {
-    private static readonly Expression<Func<Payment, PaymentModel>> Expression = entity =>
+    private static readonly Expression<Func<Payment, PaymentModel>> PaymentExpression = entity =>
         new PaymentModel
         {
             Id = entity.Id,
@@ -21,15 +21,16 @@ public static class PaymentHelpers
             PaymentMethod = entity.PaymentMethod,
             PaidDate = entity.PaidDate,
             Period = entity.Period,
+            Comment = entity.Comment,
             CreatedAtUtc = entity.CreatedAtUtc,
             LastModifiedAtUtc = entity.LastModifiedAtUtc
         };
 
-    private static readonly Func<Payment, PaymentModel> Func = Expression.Compile();
+    private static readonly Func<Payment, PaymentModel> PaymentFunc = PaymentExpression.Compile();
 
     public static Expression<Func<Payment, PaymentModel>> ProjectToModel()
     {
-        return Expression;
+        return PaymentExpression;
     }
 
     public static Action<UpdateSettersBuilder<Payment>> ProjectToSetters(UpdatePaymentModel model,
@@ -46,7 +47,7 @@ public static class PaymentHelpers
 
     public static PaymentModel ToModel(this Payment entity)
     {
-        return Func(entity);
+        return PaymentFunc(entity);
     }
 
     public static Payment ToEntity(this CreatePaymentModel model, string employmentId)
@@ -59,17 +60,13 @@ public static class PaymentHelpers
             Currency = model.Currency,
             PaymentMethod = model.PaymentMethod,
             PaidDate = model.PaidDate,
-            Period = model.Period
+            Period = model.Period,
+            Comment = model.Comment
         };
     }
 
     public static Error NotFoundError(string id)
     {
         return CommonErrors.NotFound(id, nameof(Payment));
-    }
-
-    public static Error Conflict()
-    {
-        return Error.Conflict($"{nameof(Payment)}.Conflict", "There is already an overlap of payments or periods");
     }
 }

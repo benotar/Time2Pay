@@ -37,7 +37,9 @@ public static class Extensions
             .WithMessage(Constants.NotContainsSecondsMessage);
     }
 
-    public static IRuleBuilderOptions<TDate, DateRange> ValidPeriod<TDate>(this IRuleBuilder<TDate, DateRange> ruleBuilder)
+    public static IRuleBuilderOptions<TDate, TDateRange> ValidPeriod<TDate, TDateRange>(
+        this IRuleBuilder<TDate, TDateRange> ruleBuilder)
+        where TDateRange : IDateRange
     {
         return ruleBuilder
             .NotEmpty()

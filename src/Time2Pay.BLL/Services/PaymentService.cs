@@ -13,7 +13,6 @@ using Time2Pay.DTO.Payments;
 
 namespace Time2Pay.BLL.Services;
 
-// TODO TEST IT ALL
 public class PaymentService : IPaymentService
 {
     private readonly IValidator<CreatePaymentModel> _createValidator;
@@ -74,14 +73,10 @@ public class PaymentService : IPaymentService
             return Result.Failure<PaymentModel>(ValidationViolation.FromResult(validationResult));
         }
 
-        var newEnd = model.Period.End ?? DateOnly.MaxValue;
-
         var employmentCheck = await _dbContext.Employments
             .AsNoTracking()
             .ById(employmentId)
-            .Select(EmploymentHelpers.ProjectToCheckValue(employment => employment.Payments.Any(payment =>
-                payment.Period.Start <= newEnd && model.Period.Start <= (payment.Period.End ?? DateOnly.MaxValue) ||
-                payment.PaidDate == model.PaidDate)))
+            .Select(EmploymentHelpers.ProjectToCheckValue(_ => true))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (employmentCheck is null)
@@ -92,11 +87,6 @@ public class PaymentService : IPaymentService
         if (employmentCheck.EmployeeId != userId)
         {
             return Result.Failure<PaymentModel>(EmploymentErrors.Forbidden(userId, employmentId));
-        }
-
-        if (employmentCheck.Value)
-        {
-            return Result.Failure<PaymentModel>(PaymentHelpers.Conflict());
         }
 
         var entity = model.ToEntity(employmentId);
@@ -118,7 +108,21 @@ public class PaymentService : IPaymentService
             return Result.Failure<PaymentModel>(ValidationViolation.FromResult(validationResult));
         }
 
-        // TODO Add validation, checks like create method does
+        var employmentCheck = await _dbContext.Employments
+            .AsNoTracking()
+            .ById(employmentId)
+            .Select(EmploymentHelpers.ProjectToCheckValue(_ => true))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (employmentCheck is null)
+        {
+            return Result.Failure<PaymentModel>(EmploymentErrors.NotFound(employmentId));
+        }
+
+        if (employmentCheck.EmployeeId != userId)
+        {
+            return Result.Failure<PaymentModel>(EmploymentErrors.Forbidden(userId, employmentId));
+        }
 
         await _dbContext.Payments
             .ById(id)

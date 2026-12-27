@@ -24,7 +24,7 @@ app.MapScalarApiReference("/docs", options =>
         .WithTitle("Time2Pay API")
 
         // Appearance
-        .WithTheme(ScalarTheme.DeepSpace)
+        .WithTheme(ScalarTheme.Elysiajs)
         .ForceDarkMode()
         .HideDarkModeToggle()
 

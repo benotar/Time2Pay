@@ -10,4 +10,5 @@ public sealed record UpdatePaymentModel : IPaymentModel
     public required PaymentMethod PaymentMethod { get; init; }
     public required DateOnly PaidDate { get; init; }
     public required DateRange Period { get; init; }
+    public string? Comment { get; init; }
 }

@@ -85,7 +85,7 @@ public static class DependencyInjection
                     UserId = string.Empty,
                     Name = employmentName,
                     Description = "Test Employment for seeding",
-                    Period = new DateRange(new DateOnly(2026, 10, 4), null),
+                    Period = new OpenDateRange(new DateOnly(2026, 10, 4), null),
                     CreatedAtUtc = DateTimeOffset.UtcNow,
                     LastModifiedAtUtc = null
                 };

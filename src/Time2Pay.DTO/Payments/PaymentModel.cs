@@ -12,6 +12,7 @@ public sealed record PaymentModel
     public required PaymentMethod PaymentMethod { get; init; }
     public required DateOnly PaidDate { get; init; }
     public required DateRange Period { get; init; }
+    public required string? Comment { get; init; }
     public required DateTimeOffset CreatedAtUtc { get; init; }
-    public DateTimeOffset? LastModifiedAtUtc { get; init; }
+    public required DateTimeOffset? LastModifiedAtUtc { get; init; }
 }

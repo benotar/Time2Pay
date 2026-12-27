@@ -6,5 +6,5 @@ public interface IEmploymentModel
 {
     string Name { get; }
     string? Description { get; }
-    DateRange Period { get; }
+    OpenDateRange Period { get; }
 }

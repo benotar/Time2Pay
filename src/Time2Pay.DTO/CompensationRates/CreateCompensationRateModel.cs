@@ -8,5 +8,5 @@ public sealed record CreateCompensationRateModel : ICompensationRateModel
     public required RateType RateType { get; init; }
     public required decimal Amount { get; init; }
     public required Currency Currency { get; init; }
-    public required DateRange Period { get; init; }
+    public required OpenDateRange Period { get; init; }
 }

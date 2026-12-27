@@ -7,7 +7,7 @@ public sealed class Employment : AuditEntity, IPrefix, ISoftDelete
     public string UserId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
-    public DateRange Period { get; set; }
+    public OpenDateRange Period { get; set; }
 
     // Nav props
     public ICollection<WorkDay> WorkDays { get; set; } = [];
