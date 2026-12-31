@@ -45,6 +45,7 @@ services:
   time2pay.aspire-dashboard:
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13
     container_name: time2pay.aspire-dashboard
+    restart: unless-stopped
     environment:
       DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: true
     ports:
@@ -89,6 +90,7 @@ services:
     volumes:
       - './nginx/default.conf:/etc/nginx/conf.d/default.conf:ro'
       - '/etc/letsencrypt:/etc/letsencrypt:ro'
+      - '/var/www/certbot:/var/www/certbot:ro'
 
 volumes:
   postgres_data:
